@@ -19,9 +19,9 @@ Built-in chat has its own tool catalogue. See [What AI chat can do](/features/ai
 Each resource tool selects an operation with `action`; put its fields in `input`. See [MCP Integration](/mcp/overview/) for connection instructions.
 </Aside>
 
-**Source:** Live MCP `tools/list`. Schema version `743837483c00`.
+**Source:** Live MCP `tools/list`. Schema version `cea8e0c4373e`.
 
-**22 tools.**
+**24 tools.**
 
 ---
 
@@ -1357,6 +1357,24 @@ Replies in the same sidebar chat. Use sessionId and id from hypertask_chat_inbox
 | `reply_to_message_id` | string | Yes | The human message id returned by the chat inbox. |
 | `session_id` | string | Yes | The sessionId returned by the chat inbox. |
 | `text` | string | Yes | Your reply to the person in this chat. |
+
+### `hypertask_code_execute`
+
+Run an async JavaScript body in an isolated runtime exposing only hypertask.call(name, args). Return JSON. No Node, files, environment, network, imports or dynamic code generation. Maximum 25 serialized tool calls, 5 seconds, 16 MiB memory, 262144 JSON characters per boundary. Uses existing caller permissions; cannot invoke Code Mode recursively. Not a transaction: completed or in-flight writes are not rolled back on error or timeout; check before retrying.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `code` | string | Yes | Async JavaScript body; await hypertask.call(name, args) and return a JSON-serializable value |
+
+### `hypertask_code_search`
+
+Search the caller-accessible MCP operation specs by query and resource category. Returns names, short descriptions and complete input schemas for hypertask.call.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `category` | string | No | Resource name, for example tasks, projects, or comments |
+| `limit` | integer | Yes | Defaults to `5`. |
+| `query` | string | Yes | Defaults to ``. |
 
 ### `hypertask_custom_fields`
 
