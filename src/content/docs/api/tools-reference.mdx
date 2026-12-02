@@ -19,7 +19,7 @@ Built-in chat has its own tool catalogue. See [What AI chat can do](/features/ai
 Each resource tool selects an operation with `action`; put its fields in `input`. See [MCP Integration](/mcp/overview/) for connection instructions.
 </Aside>
 
-**Source:** Live MCP `tools/list`. Schema version `cea8e0c4373e`.
+**Source:** Live MCP `tools/list`. Schema version `ed68059d8903`.
 
 **24 tools.**
 
@@ -237,7 +237,7 @@ _Takes no parameters._
 
 ### `hypertask_comments`
 
-Does: List, add, edit, delete, pin or star ticket comments. Untyped agent notes stay hidden, including replies and mentions. Files require kind. Use question for decisions, qa for verdicts, or done for summaries. People comments use short plain sentences; technical details and status belong in the agent log. A hidden log post answers 202, not 201.
+Does: List, add, edit, delete, pin or star ticket comments. An agent comment with no kind is saved to the agent log, not the ticket thread. Files require kind. Use question for decisions, qa for verdicts, or done for summaries. People comments use short plain sentences; technical details and status belong in the agent log. A log post answers 202.
 Use when: Use to discuss a ticket or inspect its conversation; list with include_activity also retrieves work history, and pin keeps one answer at the top. For a person to decide, add a ticket comment with a line starting Question: and @mention that person using a real mention, not just their name. The mention notification appears in their Inbox; when Decisions is enabled for them and the notification is visible, the unanswered ticket appears in Inbox, split Decisions: https://app.hypertask.ai/inbox?split=Decisions. A later non-agent comment by that person on the ticket removes it from Decisions. Ordinary mentions are not Decisions. Structured decision records are separate; creating one alone does not create this Question: + @mention workflow. Use a comment, not a page, to request a decision.
 Do not use when: Do not use for ticket descriptions or unpublished drafts; use hypertask_tasks or hypertask_drafts instead.
 Parameters and caveats: action selects an operation; input contains only that operation’s documented fields. response_format defaults to concise for reads; detailed retains full fields. limit defaults to 20 (maximum 50) and offset to 0; use returned pagination or narrower filters. text is HTML unless content_type=markdown; comment_id is required to edit, delete, pin or star, and ticket identifiers locate list/add targets. A star is the caller’s own private marker. Ownership and board membership still apply. board_id is an alias for project_id.
@@ -282,7 +282,7 @@ Parameters and caveats: action selects an operation; input contains only that op
 | `has_attachments` | boolean | No | Set true when files will be attached after creation. Agents must also choose kind: question, qa or done. |
 | `id` | integer | No | Existing page identifier, an alias of page_id. |
 | `inline_images` | boolean | No | The inline images value for this operation. |
-| `kind` | `question` \| `qa` \| `done` | No | An agent comment with no kind is refused and nothing is saved, even for replies or mentions. Resend with kind question, qa or done for people, or use hypertask activity add for the agent log. Attachments require an explicit kind. People comments use short plain sentences, without technical details or status lines. To post for people, pass kind: question for a decision by a person, qa for a QA verdict, or done for the closing summary. |
+| `kind` | `question` \| `qa` \| `done` | No | An agent comment with no kind is saved to the agent log, not the ticket thread, and people do not see it. Add kind question, qa or done to post for people. Attachments require an explicit kind. People comments use short plain sentences, without technical details or status lines. To post for people, pass kind: question for a decision by a person, qa for a QA verdict, or done for the closing summary. |
 | `mentions` | string \| object[] | No | One entry per person mentioned in the text. Pass a display name or user id ("Mohsin" or "193") and the server resolves it against the board members, turning each @Name in the text into a real mention that notifies the person. An unknown or ambiguous name is refused with close matches and nothing posts. Object form &#123; user_id, display_name } still works. List names with list_project_members. |
 | `project_id` | integer | No | Board id discovered with projects list or user_context; usually numeric, while time reports accept its string form. |
 | `reply_to_comment_id` | integer | No | For agent replies, the comment ID that invoked the agent. This routes the answer to the requester's Important inbox. |
@@ -303,7 +303,7 @@ Parameters and caveats: action selects an operation; input contains only that op
 | `has_attachments` | boolean | No | Set true when files will be attached after creation. Agents must also choose kind: question, qa or done. |
 | `id` | integer | No | Existing page identifier, an alias of page_id. |
 | `inline_images` | boolean | No | The inline images value for this operation. |
-| `kind` | `question` \| `qa` \| `done` | No | An agent comment with no kind is refused and nothing is saved, even for replies or mentions. Resend with kind question, qa or done for people, or use hypertask activity add for the agent log. Attachments require an explicit kind. People comments use short plain sentences, without technical details or status lines. To post for people, pass kind: question for a decision by a person, qa for a QA verdict, or done for the closing summary. |
+| `kind` | `question` \| `qa` \| `done` | No | An agent comment with no kind is saved to the agent log, not the ticket thread, and people do not see it. Add kind question, qa or done to post for people. Attachments require an explicit kind. People comments use short plain sentences, without technical details or status lines. To post for people, pass kind: question for a decision by a person, qa for a QA verdict, or done for the closing summary. |
 | `mentions` | string \| object[] | No | One entry per person mentioned in the text. Pass a display name or user id ("Mohsin" or "193") and the server resolves it against the board members, turning each @Name in the text into a real mention that notifies the person. An unknown or ambiguous name is refused with close matches and nothing posts. Object form &#123; user_id, display_name } still works. List names with list_project_members. |
 | `project_id` | integer | No | Board id discovered with projects list or user_context; usually numeric, while time reports accept its string form. |
 | `reply_to_comment_id` | integer | No | For agent replies, the comment ID that invoked the agent. This routes the answer to the requester's Important inbox. |
@@ -324,7 +324,7 @@ Parameters and caveats: action selects an operation; input contains only that op
 | `has_attachments` | boolean | No | Set true when files will be attached after creation. Agents must also choose kind: question, qa or done. |
 | `id` | integer | No | Existing page identifier, an alias of page_id. |
 | `inline_images` | boolean | No | The inline images value for this operation. |
-| `kind` | `question` \| `qa` \| `done` | No | An agent comment with no kind is refused and nothing is saved, even for replies or mentions. Resend with kind question, qa or done for people, or use hypertask activity add for the agent log. Attachments require an explicit kind. People comments use short plain sentences, without technical details or status lines. To post for people, pass kind: question for a decision by a person, qa for a QA verdict, or done for the closing summary. |
+| `kind` | `question` \| `qa` \| `done` | No | An agent comment with no kind is saved to the agent log, not the ticket thread, and people do not see it. Add kind question, qa or done to post for people. Attachments require an explicit kind. People comments use short plain sentences, without technical details or status lines. To post for people, pass kind: question for a decision by a person, qa for a QA verdict, or done for the closing summary. |
 | `mentions` | string \| object[] | No | One entry per person mentioned in the text. Pass a display name or user id ("Mohsin" or "193") and the server resolves it against the board members, turning each @Name in the text into a real mention that notifies the person. An unknown or ambiguous name is refused with close matches and nothing posts. Object form &#123; user_id, display_name } still works. List names with list_project_members. |
 | `project_id` | integer | No | Board id discovered with projects list or user_context; usually numeric, while time reports accept its string form. |
 | `reply_to_comment_id` | integer | No | For agent replies, the comment ID that invoked the agent. This routes the answer to the requester's Important inbox. |
