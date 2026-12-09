@@ -19,7 +19,7 @@ Built-in chat has its own tool catalogue. See [What AI chat can do](/features/ai
 Each resource tool selects an operation with `action`; put its fields in `input`. See [MCP Integration](/mcp/overview/) for connection instructions.
 </Aside>
 
-**Source:** Live MCP `tools/list`. Schema version `ed68059d8903`.
+**Source:** Live MCP `tools/list`. Schema version `bcbe09080c5f`.
 
 **24 tools.**
 
@@ -528,7 +528,9 @@ Parameters and caveats: action selects an operation; input contains only that op
 | `assignee_ids` | integer[] | No | Task assignments use numeric human user ids; saved view filters also accept managed agent UUIDs. These are not display names. |
 | `attachments` | object[] | No | Files to attach after the operation succeeds. Each file needs filename, content_type, and exactly one of data (base64 bytes; 3145728 decoded bytes total) or url (HTTP(S), for files up to 15 MB). |
 | `board_id` | integer | No | Alias for project_id. |
+| `compose` | boolean | No | When true, Task Writer and board search write the title, description, priority, size and labels from prompt or description in one call. The task is still created with your own words when the writer is unavailable. |
 | `content_type` | `html` \| `markdown` | No | Input format for description. Defaults to HTML. |
+| `custom_instructions` | string | No | Extra instructions for Task Writer when compose is true. |
 | `description` | string | No | Task description. HTML or structural markdown; content_type can explicitly select either format. |
 | `due_date` | string | No | Due date in ISO 8601 format (e.g. "2026-03-10" or "2026-03-10T00:00:00Z"). |
 | `estimate` | integer | No | Estimate index: 0=no size; 2=XS, 3=S, 4=M, 5=L, 6=XL (matches product; 1 and 7 invalid). |
@@ -537,8 +539,9 @@ Parameters and caveats: action selects an operation; input contains only that op
 | `parent_task_id` | number | No | The parent task ID to create the task as a sub-task of. If not provided, the task will be created as a top-level task. |
 | `priority` | integer | No | Priority index: 0=None, 1=Urgent, 2=High, 3=Medium, 4=Low |
 | `project_id` | integer | No | The project ID to create the task in (number; strings like "1511" are auto-converted) |
+| `prompt` | string | No | A rough note to write the task from. Send it with compose true and no title. |
 | `section_id` | integer | No | The section ID to place the task in. Use hypertask_section with action=list to find available sections. |
-| `title` | string | Yes | The title of the task |
+| `title` | string | No | The title of the task. Optional when compose is true, where Task Writer writes it from prompt or description. |
 
 #### Input for `update`
 
