@@ -19,7 +19,7 @@ Built-in chat has its own tool catalogue. See [What AI chat can do](/features/ai
 Each resource tool selects an operation with `action`; put its fields in `input`. See [MCP Integration](/mcp/overview/) for connection instructions.
 </Aside>
 
-**Source:** Live MCP `tools/list`. Schema version `bcbe09080c5f`.
+**Source:** Live MCP `tools/list`. Schema version `164eb972d9c6`.
 
 **24 tools.**
 
@@ -1371,7 +1371,7 @@ Run an async JavaScript body in an isolated runtime exposing only hypertask.call
 
 ### `hypertask_code_search`
 
-Search the caller-accessible MCP operation specs by query and resource category. Returns names, short descriptions and complete input schemas for hypertask.call.
+Search the caller-accessible MCP operations in plain words, for example "create a task". Returns ranked tools with matchedActions and compact inputFields per action; call hypertask.call(name, &#123; action, input }) with those fields inside input. Beside input, reads also take response_format ("concise" by default; "detailed" adds descriptions and full fields), limit (default 20, maximum 50), offset and page. A tool without matchedActions takes its inputSchema fields directly. Search a tool name plus an action for every field of that action.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
