@@ -19,7 +19,7 @@ Built-in chat has its own tool catalogue. See [What AI chat can do](/features/ai
 Each resource tool selects an operation with `action`; put its fields in `input`. See [MCP Integration](/mcp/overview/) for connection instructions.
 </Aside>
 
-**Source:** Live MCP `tools/list`. Schema version `25160d8d25c7`.
+**Source:** Live MCP `tools/list`. Schema version `894fba484796`.
 
 **24 tools.**
 
@@ -29,90 +29,70 @@ Each resource tool selects an operation with `action`; put its fields in `input`
 
 ### `hypertask_projects`
 
-Does: List accessible boards, read their column manifests and playbooks, create or rename boards, and manage board settings and members.
-Use when: Use to discover project_id or section_id before ticket changes, or to build a board from a brief using the create action.
-Do not use when: Do not use to move individual tickets or change a column; use hypertask_tasks or hypertask_sections instead.
-Parameters and caveats: A project is a board and a section is a column; manifest returns ordered columns and their semantic roles. Creating a board accepts nested tasks and section names, and archive changes visibility without deleting it.
+Does: List boards, read their column manifests and playbooks, create or rename boards, and manage settings and members.
+Use when: Finding project_id or section_id, or building a board from a brief.
+Do not use when: Moving tickets or changing a column; use hypertask_tasks or hypertask_sections.
+Parameters and caveats: A project is a board and a section is a column. create accepts nested tasks and sections; archive does not delete.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `list` \| `manifest` \| `playbook` \| `create` \| `rename` \| `members` \| `archive` \| `invite_member` \| `get_playbook` \| `set_playbook` \| `get_instructions` \| `set_instructions` \| `hygiene` \| `github_repos` \| `set_github_repos` | Yes | Operation to perform. |
-| `input` | object \| object \| object \| object \| object \| object \| object \| object \| object \| object \| object \| object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `list` \| `manifest` \| `playbook` \| `create` \| `rename` \| `members` \| `archive` \| `invite_member` \| `get_playbook` \| `set_playbook` \| `get_instructions` \| `set_instructions` \| `hygiene` \| `github_repos` \| `set_github_repos` | Yes |  |
+| `input` | any \| any \| any \| any \| any \| any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
 #### Input for `list`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `cursor` | string | No | Cursor from the previous page; prefer over offset. |
-| `fields` | string \| string[] | No | Projection. Comma string or array, for example title,url. |
-| `filter` | object | No |  |
-| `limit` | integer | No | Maximum rows; the top-level limit caps the response. |
-| `offset` | integer | No | Rows to skip; prefer cursor. |
-| `query` | string | No | Free-text search over the list. |
-| `search` | string | No | Text filter for the list. |
-| `sort` | string | No | Sort by title or createdAt, optionally with :asc or :desc. Boards do not track update times. |
-| `sort_by` | `createdAt` \| `title` | No | Field to sort by. |
-| `sort_order` | `asc` \| `desc` | No | Sort direction. |
+| `cursor` | string | No |  |
+| `fields` | string,array | No | Projection, e.g. title,url. |
+| `filter` | object | No | Keys: section, section_not, label, assignee, status, has_pr. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `query` | string | No |  |
+| `search` | string | No |  |
+| `sort` | string | No | field or field:asc\|desc. |
+| `sort_by` | `createdAt` \| `title` | No |  |
+| `sort_order` | `asc` \| `desc` | No |  |
 | `status` | `Normal` \| `Archive` \| `Deleted` | No |  |
 
-#### Input for `manifest`
+#### Input for `manifest|playbook|members|github_repos`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `project_id` | integer | Yes |  |
-
-#### Input for `playbook`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `project_id` | integer | Yes |  |
+| `project_id` | any | Yes |  |
 
 #### Input for `create`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `description` | string | No | Optional board description (HTML if product requires) |
-| `labels` | object[] | No | Area, component or risk (e.g. Frontend, Security); workflow state belongs in sections. |
-| `sections` | object[] | Yes | Workflow columns left to right: intake → committed → building → verify → done. Use domain-specific titles, not phases, unless the user asked for a phased roadmap. |
-| `source_summary` | string | No | Optional audit trail; not used for inference |
-| `tasks` | object[] | No | Starter tasks, often 100–250+ for large sources. Each needs exactly one of section_index or section_title, plus priority and estimate unless the user opted out. Leave Shipped empty unless work is done. The list is flat; add subtasks later with create_task and parent_task_id. |
-| `team_id` | string \| integer | Yes | Team/workspace id (numeric or UUID string from get_user_context.teams) |
+| `description` | string | No |  |
+| `labels` | object[] | No | Area, component or risk, not workflow state. |
+| `sections` | object[] | Yes | Workflow columns, left to right. |
+| `source_summary` | string | No |  |
+| `tasks` | object[] | No | Each needs one of section_index or section_title, plus priority and estimate. |
+| `team_id` | string,integer | Yes | From user_context. |
 | `title` | any | Yes |  |
 
 #### Input for `rename`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `project_id` | integer | Yes |  |
-| `title` | any | Yes | Human-readable title. |
+| `project_id` | any | Yes |  |
+| `title` | any | Yes |  |
 
-#### Input for `members`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `project_id` | integer | Yes |  |
-
-#### Input for `archive`
+#### Input for `archive|invite_member`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `member_identifier` | any | No |  |
-| `project_id` | integer | Yes |  |
+| `project_id` | any | Yes |  |
 | `status` | `Archive` \| `Normal` | No |  |
 
-#### Input for `invite_member`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `member_identifier` | any | No |  |
-| `project_id` | integer | Yes |  |
-| `status` | `Archive` \| `Normal` | No |  |
-
-#### Input for `get_playbook`
+#### Input for `get_playbook|set_playbook|get_instructions|set_instructions|hygiene`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -120,114 +100,34 @@ Parameters and caveats: A project is a board and a section is a column; manifest
 | `definition_of_done` | any | No |  |
 | `model_selected` | any | No |  |
 | `notes` | any | No |  |
-| `project_id` | integer | Yes |  |
+| `project_id` | any | Yes |  |
 | `working_rules` | any | No |  |
-
-#### Input for `set_playbook`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `custom_instruction` | any | No |  |
-| `definition_of_done` | any | No |  |
-| `model_selected` | any | No |  |
-| `notes` | any | No |  |
-| `project_id` | integer | Yes |  |
-| `working_rules` | any | No |  |
-
-#### Input for `get_instructions`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `custom_instruction` | any | No |  |
-| `definition_of_done` | any | No |  |
-| `model_selected` | any | No |  |
-| `notes` | any | No |  |
-| `project_id` | integer | Yes |  |
-| `working_rules` | any | No |  |
-
-#### Input for `set_instructions`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `custom_instruction` | any | No |  |
-| `definition_of_done` | any | No |  |
-| `model_selected` | any | No |  |
-| `notes` | any | No |  |
-| `project_id` | integer | Yes |  |
-| `working_rules` | any | No |  |
-
-#### Input for `hygiene`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `custom_instruction` | any | No |  |
-| `definition_of_done` | any | No |  |
-| `model_selected` | any | No |  |
-| `notes` | any | No |  |
-| `project_id` | integer | Yes |  |
-| `working_rules` | any | No |  |
-
-#### Input for `github_repos`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `project_id` | integer | Yes |  |
 
 #### Input for `set_github_repos`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `project_id` | integer | Yes |  |
+| `project_id` | any | Yes |  |
 | `repository_ids` | string[] | Yes |  |
 | `version` | string | Yes |  |
 
 ### `hypertask_user_context`
 
-Does: Orient to the authenticated user, their accessible boards and account connections, list every enabled feature-kind flag and core product destinations with verified URLs where known, or update their own profile.
-Use when: Use at the start of a session to discover accessible projects and permissions, or when the user requests a profile change.
-Do not use when: Do not use for filtered board lists or task searches; use hypertask_projects or hypertask_search instead.
-Parameters and caveats: The features action returns the complete catalog up to 300 entries; larger catalogs use pagination.
+Does: Read the authenticated user, their boards, connections and enabled features, or update their own profile.
+Use when: Starting a session, or the user asks for a profile change.
+Do not use when: Board lists or ticket search; use hypertask_projects or hypertask_search.
+Parameters and caveats: features returns up to 300 entries, then paginates.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `hello` \| `get` \| `features` | Yes | Operation to perform. |
-| `input` | object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `hello` \| `get` \| `features` | Yes |  |
+| `input` | any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
-#### Input for `hello`
-
-_Takes no parameters._
-
-##### Hello guided start
-
-Call `hypertask_user_context` with `action: "hello"` for a guided start in MCP v2 (consolidated tools, on for Everyone). The legacy catalog exposes `hypertask_hello`. `GET https://mcp.hypertask.ai/api/mcp/hello` returns the same guide.
-
-| Field | What it contains |
-|-------|------------------|
-| `agent` | The agent's `id` and `displayName`. It is `null` for a personal user token. |
-| `startBoard` | The newest board across all boards the token can see, with `id`, `title`, and `boardUrl`. A missing title falls back to the short name. It is `null` when no board is available. |
-| `nextSteps` | Three suggested steps for write agents, or two for read-only agents (no create step). No board means an empty list. Each has `step`, a CLI `command`, an MCP `tool`, and MCP `arguments`. |
-
-Each step uses the tool name and argument shape advertised by `tools/list` for the same credential. For the fictional board Product Launch (`9142`), the default consolidated steps for a write agent are:
-
-| Step | CLI command | MCP tool | MCP arguments |
-|------|-------------|----------|---------------|
-| See the board | `hypertask task list --project 9142` | `hypertask_tasks` | `{"action":"list","input":{"project_id":9142}}` |
-| Create a first task | `hypertask task create --project 9142 --title "My first task"` | `hypertask_tasks` | `{"action":"create","input":{"project_id":9142,"title":"My first task"}}` |
-| Read the board rules | `hypertask project playbook 9142` | `hypertask_projects` | `{"action":"playbook","input":{"project_id":9142}}` |
-
-The legacy catalog instead uses `hypertask_list_tasks`, `hypertask_create_task`, and `hypertask_get_board_playbook`, with arguments at the top level (no `action` or `input` wrapper). Read-only agents receive only the list and playbook steps.
-
-The tool description asks MCP clients to say who they are signed in as and offer these steps. For a write agent, for example: "Signed in as Claude Code (agent of Maria Lopez). Your board is Product Launch. Would you like to see the board, create a first task, or read the board rules?"
-
-#### Input for `get`
-
-_Takes no parameters._
-
-#### Input for `features`
+#### Input for `hello|get|features`
 
 _Takes no parameters._
 
@@ -237,83 +137,41 @@ _Takes no parameters._
 
 ### `hypertask_comments`
 
-Does: List, add, edit, delete, pin or star ticket comments. An agent comment with no kind is saved to the agent log, not the ticket thread. Files require kind. Use question for decisions, qa for verdicts, or done for summaries. People comments use short plain sentences; technical details and status belong in the agent log. A log post answers 202.
-Use when: Use to discuss a ticket or inspect its conversation; list with include_activity also retrieves work history, and pin keeps one answer at the top. For a person to decide, add a ticket comment with a line starting Question: and @mention that person using a real mention, not just their name. The mention notification appears in their Inbox; when Decisions is enabled for them and the notification is visible, the unanswered ticket appears in Inbox, split Decisions: https://app.hypertask.ai/inbox?split=Decisions. A later non-agent comment by that person on the ticket removes it from Decisions. Ordinary mentions are not Decisions. Structured decision records are separate; creating one alone does not create this Question: + @mention workflow. Use a comment, not a page, to request a decision.
-Do not use when: Do not use for ticket descriptions or unpublished drafts; use hypertask_tasks or hypertask_drafts instead.
-Parameters and caveats: text is HTML unless content_type=markdown; comment_id is required to edit, delete, pin or star, and ticket identifiers locate list/add targets. A star is the caller’s own private marker. Ownership and board membership still apply. board_id is an alias for project_id.
+Does: List, add, edit, delete, pin or star ticket comments. An agent comment with no kind is saved to the agent log, not the ticket thread. Files require kind. Use question for decisions, qa for verdicts, or done for summaries. People comments use short plain sentences.
+Use when: Discussing a ticket or reading its conversation. To get a decision, comment Question: with a real @mention; when enabled for them it shows in https://app.hypertask.ai/inbox?split=Decisions until their later non-agent comment. Structured decision records do not.
+Do not use when: Ticket descriptions or drafts; use hypertask_tasks or hypertask_drafts.
+Parameters and caveats: text is HTML unless content_type=markdown. comment_id is required to edit, delete, pin or star. A star is private. A log post answers 202. board_id is an alias for project_id.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `list` \| `add` \| `pin` \| `star` \| `update` \| `delete` | Yes | Operation to perform. |
-| `input` | object \| object \| object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `list` \| `add` \| `pin` \| `star` \| `update` \| `delete` | Yes |  |
+| `input` | any \| any \| any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
 #### Input for `list`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `board_id` | any | No |  |
-| `cursor` | string | No | Cursor from the previous page; prefer over offset. |
-| `fields` | string \| string[] | No | Projection. Comma string or array, for example title,url. |
-| `filter` | object | No | Structured filters. |
+| `cursor` | string | No |  |
+| `fields` | string,array | No | Projection, e.g. title,url. |
+| `filter` | object | No | Keys: section, section_not, label, assignee, status, updated_since, has_pr. |
 | `id` | any | No |  |
-| `include_activity` | boolean | No | Include task activity history such as label, move, assignment, and priority changes. Defaults to false. Defaults to `false`. |
-| `limit` | integer | No | Maximum rows; the top-level limit caps the response. |
-| `offset` | integer | No | Rows to skip; prefer cursor. |
+| `include_activity` | boolean | No | Add label, move and assignment history. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
 | `project_id` | any | No |  |
-| `query` | string | No | Free-text search over the list. |
-| `sort` | string | No | Sort as field or field:asc\|desc, for example updatedAt:desc. |
-| `sort_order` | `asc` \| `desc` | No | Sort direction. |
+| `query` | string | No |  |
+| `sort` | string | No | field or field:asc\|desc. |
+| `sort_order` | `asc` \| `desc` | No |  |
 | `task_id` | any | No |  |
 | `ticket_number` | any | No |  |
 | `unique_index` | any | No |  |
 
-#### Input for `add`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `attachments` | any | No |  |
-| `board_id` | any | No |  |
-| `comment_id` | any | No |  |
-| `content_type` | any | No |  |
-| `has_attachments` | any | No |  |
-| `id` | any | No |  |
-| `inline_images` | any | No |  |
-| `kind` | any | No |  |
-| `mentions` | any | No |  |
-| `project_id` | any | No |  |
-| `reply_to_comment_id` | any | No |  |
-| `reply_to_invocation_id` | any | No |  |
-| `task_id` | any | No |  |
-| `text` | any | No |  |
-| `ticket_number` | any | No |  |
-| `unique_index` | any | No |  |
-
-#### Input for `pin`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `attachments` | any | No |  |
-| `board_id` | any | No |  |
-| `comment_id` | any | No |  |
-| `content_type` | any | No |  |
-| `has_attachments` | any | No |  |
-| `id` | any | No |  |
-| `inline_images` | any | No |  |
-| `kind` | any | No |  |
-| `mentions` | any | No |  |
-| `project_id` | any | No |  |
-| `reply_to_comment_id` | any | No |  |
-| `reply_to_invocation_id` | any | No |  |
-| `task_id` | any | No |  |
-| `text` | any | No |  |
-| `ticket_number` | any | No |  |
-| `unique_index` | any | No |  |
-
-#### Input for `star`
+#### Input for `add|pin|star`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -338,17 +196,17 @@ Parameters and caveats: text is HTML unless content_type=markdown; comment_id is
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `comment_id` | any | Yes | Numeric id of an existing comment. |
+| `comment_id` | any | Yes |  |
 | `content_type` | any | No |  |
 | `inline_images` | any | No |  |
 | `mentions` | any | No |  |
-| `text` | any | Yes | Comment, draft or related-search text. |
+| `text` | any | Yes |  |
 
 #### Input for `delete`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `comment_id` | any | Yes | Numeric id of an existing comment. |
+| `comment_id` | any | Yes |  |
 
 ---
 
@@ -356,50 +214,50 @@ Parameters and caveats: text is HTML unless content_type=markdown; comment_id is
 
 ### `hypertask_tasks`
 
-Does: Read, create, update, move, assign and relate tickets, including context, trees and description versions.
-Use when: Use when working with a known ticket or a filtered board queue; list finds overdue work and context includes comments and recent activity.
-Do not use when: Do not use for fuzzy text discovery or editing comments; use hypertask_search or hypertask_comments instead.
-Parameters and caveats: Prefer ticket_number (for example HTPR-1234); get accepts one identifier or a list, and the same fields projection as list. Context requires task_id and project_id. Normal, Archive and Deleted describe storage state, not workflow columns; section names describe workflow. move changes column on the same board when target_project_id is the ticket's current board and target_section_id is the new column. board_id is an alias for project_id.
+Does: Read, create, update, move, assign and relate tickets, with context, trees and description versions.
+Use when: You know the ticket or want a filtered board queue; list finds overdue work.
+Do not use when: Finding text or editing comments; use hypertask_search or hypertask_comments.
+Parameters and caveats: Prefer ticket_number. Normal, Archive and Deleted are storage states, not columns. move changes column on the same board using target_project_id as the current board with target_section_id. board_id is an alias for project_id.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `list` \| `get` \| `context` \| `tree` \| `next` \| `versions` \| `restore` \| `link` \| `links` \| `unlink` \| `create` \| `update` \| `move` \| `waiting_on` \| `follow` \| `archive` \| `delete` \| `assign` \| `share` \| `share_state` | Yes | Operation to perform. |
-| `input` | object \| object \| any \| any \| object \| any \| any \| object \| object \| object \| object \| object \| any \| any \| object \| object \| object \| object \| object \| object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `list` \| `get` \| `context` \| `tree` \| `next` \| `versions` \| `restore` \| `link` \| `links` \| `unlink` \| `create` \| `update` \| `move` \| `waiting_on` \| `follow` \| `archive` \| `delete` \| `assign` \| `share` \| `share_state` | Yes |  |
+| `input` | any \| any \| any \| any \| any \| any \| any \| any \| any \| any \| any \| any \| any \| any \| any \| any \| any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
 #### Input for `list`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `assigned_to` | string \| string \| integer \| integer[] | No | Assignee ids or special values. |
+| `assigned_to` | string \| string \| integer \| integer[] | No |  |
 | `board_id` | any | No |  |
-| `created_by` | integer | No | Numeric creator user id. |
-| `created_since` | string | No | ISO 8601 lower bound on creation time. |
+| `created_by` | integer | No | User id. |
+| `created_since` | string | No |  |
 | `cursor` | any | No |  |
-| `due_date_after` | string | No | ISO 8601 lower bound on due date. |
-| `due_date_before` | string | No | ISO 8601 upper bound on due date. |
+| `due_date_after` | string | No |  |
+| `due_date_before` | string | No |  |
 | `fields` | any | No |  |
-| `filter` | object | No | Structured filters. |
-| `has_attachments` | boolean | No | True requires attachments; false requires none. |
-| `has_comments` | boolean | No | True requires comments; false requires none. |
-| `has_due_date` | boolean | No | True requires a due date; false requires none. |
-| `labels` | string \| integer \| string \| integer[] | No |  |
+| `filter` | object | No |  |
+| `has_attachments` | boolean | No |  |
+| `has_comments` | boolean | No |  |
+| `has_due_date` | boolean | No |  |
+| `labels` | string,integer,array | No |  |
 | `limit` | integer | No |  |
-| `offset` | integer | No | Rows to skip; prefer cursor. |
+| `offset` | integer | No |  |
 | `priority` | `Urgent` \| `High` \| `Medium` \| `Low` \| `Urgent` \| `High` \| `Medium` \| `Low`[] | No |  |
 | `project_id` | any | No |  |
-| `query` | string | No | Free-text search over the list. |
-| `search` | string | No | Text filter for the list. |
+| `query` | string | No |  |
+| `search` | string | No |  |
 | `section` | any | No |  |
 | `section_id` | any | No |  |
-| `sort` | string | No | Sort as field or field:asc\|desc, for example updatedAt:desc. |
-| `sort_by` | `createdAt` \| `updatedAt` \| `dueDate` \| `priority` \| `title` \| `lastUsedAt` | No | Field to sort by. |
-| `sort_order` | `asc` \| `desc` | No | Sort direction. |
+| `sort` | string | No | field or field:asc\|desc. |
+| `sort_by` | `createdAt` \| `updatedAt` \| `dueDate` \| `priority` \| `title` \| `lastUsedAt` | No |  |
+| `sort_order` | `asc` \| `desc` | No |  |
 | `status` | any | No |  |
-| `updated_since` | string | No | ISO 8601 lower bound on update time. |
+| `updated_since` | string | No |  |
 
 #### Input for `get`
 
@@ -409,8 +267,8 @@ Parameters and caveats: Prefer ticket_number (for example HTPR-1234); get accept
 | `fields` | any | No |  |
 | `id` | any | No |  |
 | `project_id` | any | No |  |
-| `task_id` | integer \| integer[] | No |  |
-| `ticket_number` | string \| string[] | No |  |
+| `task_id` | integer,array | No |  |
+| `ticket_number` | string,array | No |  |
 | `unique_index` | any | No |  |
 
 #### Input for `context`
@@ -419,30 +277,30 @@ Parameters and caveats: Prefer ticket_number (for example HTPR-1234); get accept
 |-----------|------|----------|-------------|
 | `board_id` | any | No |  |
 | `project_id` | any | No |  |
-| `summary` | boolean | No | Return the shorter ticket context when true. |
+| `summary` | boolean | No | Shorter context. |
 | `task_id` | integer | Yes |  |
 
 #### Input for `tree`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `depth` | integer | No | How many levels deep to show. Use 0 for the root only; omit for the full tree. |
-| `task_id` | integer | No | Numeric task ID |
-| `ticket_number` | string | No | Ticket number of the task (e.g. HTPR-15) |
+| `depth` | integer | No | 0 is root only; omit for all. |
+| `task_id` | integer | No |  |
+| `ticket_number` | string | No |  |
 
 #### Input for `next`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `board_id` | any | No |  |
-| `cursor` | any | No | Cursor from the previous response; keep the same filters. |
-| `exclude_blocked` | boolean | No | Skip tickets with unresolved blockers. |
+| `cursor` | any | No |  |
+| `exclude_blocked` | boolean | No |  |
 | `labels` | string | No |  |
 | `limit` | integer | No |  |
 | `project_id` | any | No |  |
 | `section` | any | No |  |
 
-#### Input for `versions`
+#### Input for `versions|restore`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -453,56 +311,7 @@ Parameters and caveats: Prefer ticket_number (for example HTPR-1234); get accept
 | `unique_index` | any | No |  |
 | `version_id` | any | No |  |
 
-#### Input for `restore`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `board_id` | any | No |  |
-| `project_id` | any | No |  |
-| `task_id` | integer | No |  |
-| `ticket_number` | string | No |  |
-| `unique_index` | any | No |  |
-| `version_id` | any | No |  |
-
-#### Input for `link`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `board_id` | any | No |  |
-| `project_id` | any | No |  |
-| `relation_type` | any | No |  |
-| `source_project_id` | any | No |  |
-| `source_task_id` | any | No |  |
-| `source_ticket_number` | any | No |  |
-| `source_unique_index` | any | No |  |
-| `target_project_id` | any | No |  |
-| `target_task_id` | any | No |  |
-| `target_ticket_number` | any | No |  |
-| `target_unique_index` | any | No |  |
-| `task_id` | integer | No |  |
-| `ticket_number` | string | No |  |
-| `unique_index` | any | No |  |
-
-#### Input for `links`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `board_id` | any | No |  |
-| `project_id` | any | No |  |
-| `relation_type` | any | No |  |
-| `source_project_id` | any | No |  |
-| `source_task_id` | any | No |  |
-| `source_ticket_number` | any | No |  |
-| `source_unique_index` | any | No |  |
-| `target_project_id` | any | No |  |
-| `target_task_id` | any | No |  |
-| `target_ticket_number` | any | No |  |
-| `target_unique_index` | any | No |  |
-| `task_id` | integer | No |  |
-| `ticket_number` | string | No |  |
-| `unique_index` | any | No |  |
-
-#### Input for `unlink`
+#### Input for `link|links|unlink`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -528,20 +337,20 @@ Parameters and caveats: Prefer ticket_number (for example HTPR-1234); get accept
 | `assignee_ids` | any | No |  |
 | `attachments` | any | No |  |
 | `board_id` | any | No |  |
-| `compose` | boolean | No | When true, Task Writer and board search write the title, description, priority, size and labels from prompt or description in one call. The task is still created with your own words when the writer is unavailable. |
+| `compose` | boolean | No | Task Writer writes title, description, priority, size and labels from prompt. |
 | `content_type` | any | No |  |
-| `custom_instructions` | string | No | Extra instructions for Task Writer when compose is true. |
+| `custom_instructions` | string | No | Extra Task Writer instructions. |
 | `description` | any | No |  |
 | `due_date` | string | No |  |
 | `estimate` | any | No |  |
 | `inline_images` | any | No |  |
-| `labels` | string,number[] | No | Label IDs from list_projects or get_user_context. Replaces existing labels; an empty array removes all. |
+| `labels` | string,number[] | No |  |
 | `parent_task_id` | any | No |  |
-| `priority` | integer | No | Priority index: 0=None, 1=Urgent, 2=High, 3=Medium, 4=Low |
-| `project_id` | any | No | The project ID to create the task in (number; strings like "1511" are auto-converted) |
-| `prompt` | string | No | A rough note to write the task from. Send it with compose true and no title. |
-| `section_id` | any | No | The section ID to place the task in. Use hypertask_section with action=list to find available sections. |
-| `title` | string | No |  |
+| `priority` | integer | No |  |
+| `project_id` | any | No |  |
+| `prompt` | string | No | Rough note for compose; send no title. |
+| `section_id` | any | No |  |
+| `title` | any | No |  |
 
 #### Input for `update`
 
@@ -552,20 +361,20 @@ Parameters and caveats: Prefer ticket_number (for example HTPR-1234); get accept
 | `board_id` | any | No |  |
 | `content_type` | any | No |  |
 | `description` | any | No |  |
-| `due_date` | string,null | No | Due date in ISO 8601 format (e.g. "2026-03-10"). Pass null to clear/remove the due date. |
-| `estimate` | any | No | Relative ticket size: 0 means no size; 2 through 6 represent XS through XL. |
+| `due_date` | string,null | No |  |
+| `estimate` | any | No |  |
 | `id` | any | No |  |
 | `inline_images` | any | No |  |
-| `labels` | string,number[] | No | Label IDs from list_projects or get_user_context. Replaces existing labels; an empty array removes all. |
-| `parent_task_id` | any | No | The parent task ID to update the task as a sub-task of. |
+| `labels` | string,number[] | No |  |
+| `parent_task_id` | any | No |  |
 | `priority` | integer | No |  |
 | `project_id` | any | No |  |
-| `remove_agents` | string[] | No | Agent ids or display names to unassign; people stay assigned. |
+| `remove_agents` | string[] | No | Agent ids or names to unassign. |
 | `section_id` | any | No |  |
 | `status` | any | No |  |
 | `task_id` | integer | No |  |
 | `ticket_number` | string | No |  |
-| `title` | string | No | Human-readable title. |
+| `title` | any | No |  |
 | `unique_index` | any | No |  |
 
 #### Input for `move`
@@ -575,8 +384,8 @@ Parameters and caveats: Prefer ticket_number (for example HTPR-1234); get accept
 | `board_id` | any | No |  |
 | `id` | any | No |  |
 | `project_id` | any | No |  |
-| `target_project_id` | any | Yes | Destination board ID. Pass the current board with target_section_id to change column. |
-| `target_section_id` | integer | No | Column ID on the target board, from hypertask_section list. |
+| `target_project_id` | any | Yes |  |
+| `target_section_id` | integer | No | Destination column id. |
 | `task_id` | integer | No |  |
 | `ticket_number` | string | No |  |
 | `unique_index` | any | No |  |
@@ -585,32 +394,21 @@ Parameters and caveats: Prefer ticket_number (for example HTPR-1234); get accept
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `agentId` | string \| null | No | Board member agent ID to wait on, or null to clear the agent. Do not send with a userId. |
-| `blockerCommentId` | integer \| null | No | Comment on this task explaining the blocker; null clears the marker. Send with userId to change both atomically. |
-| `reason` | string | No | Why the blocker is cleared; required when an agent clears an existing blockerCommentId. |
+| `agentId` | string \| null | No | Board agent to wait on; null clears. Not with userId. |
+| `blockerCommentId` | integer,null | No | Comment explaining the blocker; null clears. |
+| `reason` | string | No | Required when an agent clears a blocker. |
 | `taskId` | any | Yes |  |
-| `userId` | integer \| null | No | Board member user ID to wait on, or null to clear. |
+| `userId` | integer,null | No | Member to wait on; null clears. |
 
 #### Input for `follow`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `follow` \| `unfollow` \| `star` \| `unstar` \| `remind` \| `read` | Yes | star is a private bookmark, remind sets one reminder, read returns the current state. |
-| `remindAt` | string | No | ISO 8601 date time for the reminder; required by remind and ignored by other actions. |
+| `action` | `follow` \| `unfollow` \| `star` \| `unstar` \| `remind` \| `read` | Yes |  |
+| `remindAt` | string | No | Required by remind. |
 | `taskId` | any | Yes |  |
 
-#### Input for `archive`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `board_id` | any | No |  |
-| `id` | any | No |  |
-| `project_id` | any | No |  |
-| `task_id` | integer | No |  |
-| `ticket_number` | string | No |  |
-| `unique_index` | any | No |  |
-
-#### Input for `delete`
+#### Input for `archive|delete`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -625,25 +423,19 @@ Parameters and caveats: Prefer ticket_number (for example HTPR-1234); get accept
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `agent_id` | string | No | Agent owner only: assign or unassign one of your own agents to the task, no user_id needed. Mirrors the REST agent_id field. |
-| `assign_self` | boolean | No | Agent token only: assign the calling agent to the task, no user_id needed. Mirrors the REST assign_self flag. |
+| `agent_id` | string | No | Agent UUID you own. |
+| `assign_self` | boolean | No | Agent token only: assign yourself. |
 | `board_id` | any | No |  |
 | `id` | any | No |  |
-| `intent` | `assign` \| `unassign` | No | assign: idempotent add ; assigns if not already assigned; if already assigned, no-op. unassign: remove this user from assignees. Defaults to `assign`. |
+| `intent` | `assign` \| `unassign` | No | Both are idempotent. |
 | `project_id` | any | No |  |
 | `task_id` | integer | No |  |
 | `ticket_number` | string | No |  |
 | `unique_index` | any | No |  |
-| `user_id` | integer | No | User ID to assign or unassign (use intent: unassign to remove). |
-| `user_ids` | integer[] | No | For multiple mode: user IDs; each user follows intent (assign = idempotent, unassign = remove). |
+| `user_id` | integer | No |  |
+| `user_ids` | integer[] | No |  |
 
-#### Input for `share`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `taskId` | any | Yes |  |
-
-#### Input for `share_state`
+#### Input for `share|share_state`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -656,83 +448,22 @@ Parameters and caveats: Prefer ticket_number (for example HTPR-1234); get accept
 ### `hypertask_drafts`
 
 Does: Create, list, update, publish or delete unpublished ticket comment or description drafts.
-Use when: Use to prepare text for review before it becomes a visible ticket update.
-Do not use when: Do not use to post immediately; use hypertask_comments add or hypertask_tasks update instead.
-Parameters and caveats: Reads are concise and paginated by default.
+Use when: Preparing text for review before it is visible.
+Do not use when: Posting now; use hypertask_comments add or hypertask_tasks update.
+Parameters and caveats: Reads are paginated.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `create` \| `list` \| `update` \| `publish` \| `delete` | Yes | Operation to perform. |
-| `input` | object \| object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `create` \| `list` \| `update` \| `publish` \| `delete` | Yes |  |
+| `input` | any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
-#### Input for `create`
+#### Input for `create|list|update|publish|delete`
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `draft_id` | any | No |  |
-| `draft_type` | any | No |  |
-| `id` | any | No |  |
-| `project_id` | any | No |  |
-| `task_id` | any | No |  |
-| `text` | any | No |  |
-| `ticket_number` | any | No |  |
-| `unique_index` | any | No |  |
-
-#### Input for `list`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `draft_id` | any | No |  |
-| `draft_type` | any | No |  |
-| `id` | any | No |  |
-| `project_id` | any | No |  |
-| `task_id` | any | No |  |
-| `text` | any | No |  |
-| `ticket_number` | any | No |  |
-| `unique_index` | any | No |  |
-
-#### Input for `update`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `draft_id` | any | No |  |
-| `draft_type` | any | No |  |
-| `id` | any | No |  |
-| `project_id` | any | No |  |
-| `task_id` | any | No |  |
-| `text` | any | No |  |
-| `ticket_number` | any | No |  |
-| `unique_index` | any | No |  |
-
-#### Input for `publish`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `draft_id` | any | No |  |
-| `draft_type` | any | No |  |
-| `id` | any | No |  |
-| `project_id` | any | No |  |
-| `task_id` | any | No |  |
-| `text` | any | No |  |
-| `ticket_number` | any | No |  |
-| `unique_index` | any | No |  |
-
-#### Input for `delete`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `draft_id` | any | No |  |
-| `draft_type` | any | No |  |
-| `id` | any | No |  |
-| `project_id` | any | No |  |
-| `task_id` | any | No |  |
-| `text` | any | No |  |
-| `ticket_number` | any | No |  |
-| `unique_index` | any | No |  |
+_Takes no parameters._
 
 ---
 
@@ -740,19 +471,19 @@ Parameters and caveats: Reads are concise and paginated by default.
 
 ### `hypertask_pages`
 
-Does: Create, read, update, list or search ticket pages, and inspect, restore or archive their versions.
-Use when: Use for longer documents attached to tickets; get with format retrieves the current page content.
-Do not use when: Do not use for conversation replies or ticket descriptions; use hypertask_comments or hypertask_tasks instead.
-Parameters and caveats: page_id or id identifies a page; update supports if_version for optimistic concurrency. Concise reads summarize pages; request detailed for full content.
+Does: Create, read, update, list or search ticket pages, and inspect, restore or archive versions.
+Use when: Longer documents attached to tickets.
+Do not use when: Replies or ticket descriptions; use hypertask_comments or hypertask_tasks.
+Parameters and caveats: Concise reads summarize; request detailed for full content.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `create` \| `get` \| `update` \| `list` \| `search` \| `versions` \| `restore` \| `archive` | Yes | Operation to perform. |
-| `input` | object \| object \| object \| object \| object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `create` \| `get` \| `update` \| `list` \| `search` \| `versions` \| `restore` \| `archive` | Yes |  |
+| `input` | any \| any \| any \| any \| any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
 #### Input for `create`
 
@@ -761,7 +492,7 @@ Parameters and caveats: page_id or id identifies a page; update supports if_vers
 | `content` | any | Yes |  |
 | `content_type` | any | No |  |
 | `id` | integer | No |  |
-| `parent_page_id` | integer | No | Existing parent page identifier for a nested page. |
+| `parent_page_id` | integer | No |  |
 | `project_id` | any | No |  |
 | `task_id` | any | No |  |
 | `ticket_number` | any | No |  |
@@ -772,8 +503,8 @@ Parameters and caveats: page_id or id identifies a page; update supports if_vers
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `format` | `markdown` \| `html` | No | Requested page representation, such as Markdown, HTML or JSON. Defaults to `markdown`. |
-| `id` | integer \| string | No |  |
+| `format` | `markdown` \| `html` | No |  |
+| `id` | integer,string | No |  |
 | `page_id` | any | No |  |
 
 #### Input for `update`
@@ -782,10 +513,10 @@ Parameters and caveats: page_id or id identifies a page; update supports if_vers
 |-----------|------|----------|-------------|
 | `content` | any | No |  |
 | `content_type` | any | No |  |
-| `id` | integer \| string | No |  |
-| `if_version` | integer | No | Expected page version; the update is refused if another edit changed it. |
-| `mode` | `replace` \| `append` \| `prepend` | No | Replace the page content or append to it. Defaults to `replace`. |
-| `note` | string | No | Note for this time entry, page update or decision answer. |
+| `id` | integer,string | No |  |
+| `if_version` | integer | No | Refused if the page changed since this version. |
+| `mode` | `replace` \| `append` \| `prepend` | No |  |
+| `note` | string | No |  |
 | `page_id` | any | No |  |
 | `title` | any | No |  |
 
@@ -802,29 +533,13 @@ Parameters and caveats: page_id or id identifies a page; update supports if_vers
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `query` | string | Yes | Search text; ticket search also supports search operators. |
+| `query` | string | Yes |  |
 
-#### Input for `versions`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `id` | integer \| string | No |  |
-| `page_id` | any | No |  |
-| `version_id` | any | No |  |
-
-#### Input for `restore`
+#### Input for `versions|restore|archive`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `id` | integer \| string | No |  |
-| `page_id` | any | No |  |
-| `version_id` | any | No |  |
-
-#### Input for `archive`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `id` | integer \| string | No |  |
+| `id` | integer,string | No |  |
 | `page_id` | any | No |  |
 | `version_id` | any | No |  |
 
@@ -834,129 +549,23 @@ Parameters and caveats: page_id or id identifies a page; update supports if_vers
 
 ### `hypertask_sections`
 
-Does: List, read, create, update or delete board columns, including their completion and automatic-assignment settings.
-Use when: Use when the board structure must change or when you need the tasks in one column.
-Do not use when: Do not use to move a ticket between columns; use hypertask_tasks update with section_id instead.
-Parameters and caveats: role filters list or checks get by the semantic role the manifest publishes (intake, backlog, ready, in-progress, ai-review, human-review, done, other); it follows the column title and cannot be set.
+Does: List, read, create, update or delete board columns, including completion and automatic assignment.
+Use when: Changing board structure, or reading the tickets in one column.
+Do not use when: Moving a ticket between columns; use hypertask_tasks update with section_id.
+Parameters and caveats: The role comes from the column title and cannot be set.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `list` \| `get` \| `create` \| `update` \| `delete` | Yes | Operation to perform. |
-| `input` | object \| object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `list` \| `get` \| `create` \| `update` \| `delete` | Yes |  |
+| `input` | any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
-#### Input for `list`
+#### Input for `list|get|create|update|delete`
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `after_section_id` | any | No |  |
-| `auto_assign` | any | No |  |
-| `cursor` | any | No |  |
-| `fields` | any | No |  |
-| `filter` | any | No |  |
-| `include_hidden` | any | No |  |
-| `include_tasks` | any | No |  |
-| `is_done` | any | No |  |
-| `limit` | any | No |  |
-| `move_after_section_id` | any | No |  |
-| `offset` | any | No |  |
-| `project_id` | any | No |  |
-| `query` | any | No |  |
-| `role` | any | No |  |
-| `section_id` | any | No |  |
-| `sort` | any | No |  |
-| `title` | any | No |  |
-
-#### Input for `get`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `after_section_id` | any | No |  |
-| `auto_assign` | any | No |  |
-| `cursor` | any | No |  |
-| `fields` | any | No |  |
-| `filter` | any | No |  |
-| `include_hidden` | any | No |  |
-| `include_tasks` | any | No |  |
-| `is_done` | any | No |  |
-| `limit` | any | No |  |
-| `move_after_section_id` | any | No |  |
-| `offset` | any | No |  |
-| `project_id` | any | No |  |
-| `query` | any | No |  |
-| `role` | any | No |  |
-| `section_id` | any | No |  |
-| `sort` | any | No |  |
-| `title` | any | No |  |
-
-#### Input for `create`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `after_section_id` | any | No |  |
-| `auto_assign` | any | No |  |
-| `cursor` | any | No |  |
-| `fields` | any | No |  |
-| `filter` | any | No |  |
-| `include_hidden` | any | No |  |
-| `include_tasks` | any | No |  |
-| `is_done` | any | No |  |
-| `limit` | any | No |  |
-| `move_after_section_id` | any | No |  |
-| `offset` | any | No |  |
-| `project_id` | any | No |  |
-| `query` | any | No |  |
-| `role` | any | No |  |
-| `section_id` | any | No |  |
-| `sort` | any | No |  |
-| `title` | any | No |  |
-
-#### Input for `update`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `after_section_id` | any | No |  |
-| `auto_assign` | any | No |  |
-| `cursor` | any | No |  |
-| `fields` | any | No |  |
-| `filter` | any | No |  |
-| `include_hidden` | any | No |  |
-| `include_tasks` | any | No |  |
-| `is_done` | any | No |  |
-| `limit` | any | No |  |
-| `move_after_section_id` | any | No |  |
-| `offset` | any | No |  |
-| `project_id` | any | No |  |
-| `query` | any | No |  |
-| `role` | any | No |  |
-| `section_id` | any | No |  |
-| `sort` | any | No |  |
-| `title` | any | No |  |
-
-#### Input for `delete`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `after_section_id` | any | No |  |
-| `auto_assign` | any | No |  |
-| `cursor` | any | No |  |
-| `fields` | any | No |  |
-| `filter` | any | No |  |
-| `include_hidden` | any | No |  |
-| `include_tasks` | any | No |  |
-| `is_done` | any | No |  |
-| `limit` | any | No |  |
-| `move_after_section_id` | any | No |  |
-| `offset` | any | No |  |
-| `project_id` | any | No |  |
-| `query` | any | No |  |
-| `role` | any | No |  |
-| `section_id` | any | No |  |
-| `sort` | any | No |  |
-| `title` | any | No |  |
+_Takes no parameters._
 
 ---
 
@@ -965,31 +574,31 @@ Parameters and caveats: role filters list or checks get by the semantic role the
 ### `hypertask_views`
 
 Does: List, read, create, update, delete or switch saved board views and their filters or sorting.
-Use when: Use to persist a board presentation or choose the user’s active view.
-Do not use when: Do not use for a one-time task search; use hypertask_tasks list or hypertask_search instead.
-Parameters and caveats: Reads are concise and paginated by default.
+Use when: Saving a board presentation or changing the active view.
+Do not use when: A one-time search; use hypertask_tasks list or hypertask_search.
+Parameters and caveats: Reads are paginated.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `list` \| `get` \| `create` \| `update` \| `delete` \| `switch` | Yes | Operation to perform. |
-| `input` | object \| object \| object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `list` \| `get` \| `create` \| `update` \| `delete` \| `switch` | Yes |  |
+| `input` | any \| any \| any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
 #### Input for `list`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `limit` | integer | No | Maximum rows; the top-level limit caps the response. |
-| `offset` | integer | No | Rows to skip; prefer cursor. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
 | `project_id` | any | No |  |
-| `sort_by` | `title` \| `createdAt` \| `lastUsedAt` | No | Field to sort by. |
-| `sort_order` | `asc` \| `desc` | No | Sort direction. |
+| `sort_by` | `title` \| `createdAt` \| `lastUsedAt` | No |  |
+| `sort_order` | `asc` \| `desc` | No |  |
 | `visibility` | any | No |  |
 
-#### Input for `get`
+#### Input for `get|delete|switch`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -1000,7 +609,7 @@ Parameters and caveats: Reads are concise and paginated by default.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `board_filters` | any | No |  |
-| `filters` | object | No | Saved view filter configuration for labels, assignees and other supported fields. |
+| `filters` | object | No |  |
 | `project_id` | any | Yes |  |
 | `set_as_default` | any | No |  |
 | `sorting_mode` | any | No |  |
@@ -1015,11 +624,11 @@ Parameters and caveats: Reads are concise and paginated by default.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `assignee_ids` | integer \| string[] | No | Task assignments use numeric human user ids; saved view filters also accept agent UUIDs. Not display names. |
+| `assignee_ids` | integer \| string[] | No | User ids, not names. |
 | `board_filters` | any | No |  |
 | `label_match` | `ALL` \| `ANY` \| `HIDE` | No |  |
-| `label_names` | string[] | No | Board label names. |
-| `match` | `ALL` \| `ANY` | No | Match all filter groups or any. |
+| `label_names` | string[] | No |  |
+| `match` | `ALL` \| `ANY` | No |  |
 | `set_as_default` | any | No |  |
 | `sorting_mode` | any | No |  |
 | `sorting_order` | any | No |  |
@@ -1030,45 +639,33 @@ Parameters and caveats: Reads are concise and paginated by default.
 | `visibility` | any | No |  |
 | `visible_section_ids` | any | No |  |
 
-#### Input for `delete`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `view_id` | any | Yes |  |
-
-#### Input for `switch`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `view_id` | any | Yes |  |
-
 ---
 
 ## Skills
 
 ### `hypertask_skills`
 
-Does: List, read, create, update, delete or import reusable agent skills scoped to the account or a board.
-Use when: Use to inspect or maintain an agent instruction document; import can preview selected remote skills with dry_run.
-Do not use when: Do not use for board playbooks or ticket pages; use hypertask_projects or hypertask_pages instead.
-Parameters and caveats: Reads are concise and paginated by default.
+Does: List, read, create, update, delete or import reusable agent skills for the account or a board.
+Use when: Maintaining an agent instruction document.
+Do not use when: Board playbooks or ticket pages; use hypertask_projects or hypertask_pages.
+Parameters and caveats: import can preview with dry_run.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `list` \| `get` \| `create` \| `update` \| `delete` \| `import` | Yes | Operation to perform. |
-| `input` | object \| object \| object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `list` \| `get` \| `create` \| `update` \| `delete` \| `import` | Yes |  |
+| `input` | any \| any \| any \| any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
 #### Input for `list`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `project_id` | any | No | Project ID. Omit to list personal skills. |
+| `project_id` | any | No |  |
 
-#### Input for `get`
+#### Input for `get|delete`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -1092,30 +689,24 @@ Parameters and caveats: Reads are concise and paginated by default.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `argument_hint` | any | No | Updated argument hint |
-| `body` | any | No | Updated skill instruction body |
-| `description` | any | No | Updated short description |
+| `argument_hint` | any | No |  |
+| `body` | any | No |  |
+| `description` | any | No |  |
 | `enabled` | any | No |  |
-| `markdown` | any | No | Complete updated SKILL.md content |
-| `name` | any | No | Updated skill display name |
+| `markdown` | any | No |  |
+| `name` | any | No |  |
 | `skill_id` | any | Yes |  |
-| `slug` | any | No | Updated invocation slug used as /slug in AI chat or @hyperai comments |
-
-#### Input for `delete`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `skill_id` | any | Yes |  |
+| `slug` | any | No |  |
 
 #### Input for `import`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `dry_run` | boolean | No | Preview imports without saving them |
+| `dry_run` | boolean | No |  |
 | `project_id` | any | No |  |
 | `scope` | any | No |  |
-| `slugs` | string[] | No | Optional skill slugs to import from the GitHub source |
-| `url` | string | Yes | GitHub skill directory URL |
+| `slugs` | string[] | No |  |
+| `url` | string | Yes | GitHub skill directory. |
 
 ---
 
@@ -1130,34 +721,28 @@ _Takes no parameters._
 ### `hypertask_inbox`
 
 Does: Read an inbox, archive or restore notification items, or send a ticket to a user inbox.
-Use when: Use to triage notifications or explicitly bring an existing ticket to a person’s attention.
-Do not use when: Do not use to archive tickets or boards; notification_ids identify inbox items, not task ids.
-Parameters and caveats: Reads are concise and paginated by default.
+Use when: Triaging notifications or bringing a ticket to someone's attention.
+Do not use when: Archiving tickets or boards; notification_ids are inbox items.
+Parameters and caveats: Reads are paginated.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `list` \| `archive` \| `unarchive` \| `move_task` | Yes | Operation to perform. |
-| `input` | object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `list` \| `archive` \| `unarchive` \| `move_task` | Yes |  |
+| `input` | any \| any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
 #### Input for `list`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `composition` | boolean | No | Which inbox items to return. |
+| `composition` | boolean | No |  |
 | `project_id` | any | No |  |
 | `user_id` | any | No |  |
 
-#### Input for `archive`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `notification_ids` | any | Yes |  |
-
-#### Input for `unarchive`
+#### Input for `archive|unarchive`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -1167,12 +752,12 @@ Parameters and caveats: Reads are concise and paginated by default.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `id` | integer | No | Alias of page_id. |
-| `project_id` | any | No | Board id from projects list or user_context. |
-| `task_id` | integer | No | Numeric ticket id. |
-| `ticket_number` | string | No | Full ticket key such as HTPR-1234. task_number is accepted as an alias. |
-| `unique_index` | integer | No | Ticket number within a board; requires project_id. |
-| `user_id` | any | Yes | The project member whose inbox receives the task. Required. |
+| `id` | integer | No | Alias of task_id. |
+| `project_id` | any | No |  |
+| `task_id` | integer | No |  |
+| `ticket_number` | string | No | Key, e.g. HTPR-1234. |
+| `unique_index` | integer | No | Number within project_id. |
+| `user_id` | any | Yes |  |
 
 ---
 
@@ -1180,121 +765,29 @@ Parameters and caveats: Reads are concise and paginated by default.
 
 ### `hypertask_time`
 
-Does: Start, stop, pause or resume ticket timers, log minutes, inspect running timers and report time entries.
-Use when: Use when the user asks to track work or summarize recorded time in a date range.
-Do not use when: Do not use for estimates or due dates; use hypertask_tasks update instead.
-Parameters and caveats: task_identifier accepts a numeric task id or ticket number; user_id accepts a numeric user id or me. log requires minutes; from/to select dates and timezone_offset_minutes controls date interpretation.
+Does: Start, stop, pause or resume ticket timers, log minutes, and report time entries.
+Use when: Tracking work or summarizing recorded time.
+Do not use when: Estimates or due dates; use hypertask_tasks update.
+Parameters and caveats: log requires minutes; from and to select report dates.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `start` \| `stop` \| `status` \| `running` \| `report` \| `log` \| `pause` \| `resume` | Yes | Operation to perform. |
-| `input` | object \| object \| object \| object \| object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `start` \| `stop` \| `status` \| `running` \| `report` \| `log` \| `pause` \| `resume` | Yes |  |
+| `input` | any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
-#### Input for `start`
+#### Input for `start|stop|status|running|report|log`
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `date` | any | No |  |
-| `from` | any | No |  |
-| `minutes` | any | No |  |
-| `note` | any | No |  |
-| `project_id` | any | No |  |
-| `running` | any | No |  |
-| `task_identifier` | any | No |  |
-| `timezone_offset_minutes` | any | No |  |
-| `to` | any | No |  |
-| `user_id` | any | No |  |
+_Takes no parameters._
 
-#### Input for `stop`
+#### Input for `pause|resume`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `date` | any | No |  |
-| `from` | any | No |  |
-| `minutes` | any | No |  |
-| `note` | any | No |  |
-| `project_id` | any | No |  |
-| `running` | any | No |  |
-| `task_identifier` | any | No |  |
-| `timezone_offset_minutes` | any | No |  |
-| `to` | any | No |  |
-| `user_id` | any | No |  |
-
-#### Input for `status`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `date` | any | No |  |
-| `from` | any | No |  |
-| `minutes` | any | No |  |
-| `note` | any | No |  |
-| `project_id` | any | No |  |
-| `running` | any | No |  |
-| `task_identifier` | any | No |  |
-| `timezone_offset_minutes` | any | No |  |
-| `to` | any | No |  |
-| `user_id` | any | No |  |
-
-#### Input for `running`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `date` | any | No |  |
-| `from` | any | No |  |
-| `minutes` | any | No |  |
-| `note` | any | No |  |
-| `project_id` | any | No |  |
-| `running` | any | No |  |
-| `task_identifier` | any | No |  |
-| `timezone_offset_minutes` | any | No |  |
-| `to` | any | No |  |
-| `user_id` | any | No |  |
-
-#### Input for `report`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `date` | any | No |  |
-| `from` | any | No |  |
-| `minutes` | any | No |  |
-| `note` | any | No |  |
-| `project_id` | any | No |  |
-| `running` | any | No |  |
-| `task_identifier` | any | No |  |
-| `timezone_offset_minutes` | any | No |  |
-| `to` | any | No |  |
-| `user_id` | any | No |  |
-
-#### Input for `log`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `date` | any | No |  |
-| `from` | any | No |  |
-| `minutes` | any | No |  |
-| `note` | any | No |  |
-| `project_id` | any | No |  |
-| `running` | any | No |  |
-| `task_identifier` | any | No |  |
-| `timezone_offset_minutes` | any | No |  |
-| `to` | any | No |  |
-| `user_id` | any | No |  |
-
-#### Input for `pause`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `task_identifier` | any | Yes | task id, unique index, or ticket id |
-
-#### Input for `resume`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `task_identifier` | any | Yes | task id, unique index, or ticket id |
+| `task_identifier` | any | Yes |  |
 
 ---
 
@@ -1302,54 +795,54 @@ Parameters and caveats: task_identifier accepts a numeric task id or ticket numb
 
 ### `hypertask_agents`
 
-Does: List owned agent identities, inspect live team presence, or create, revoke, archive or permanently delete an owned agent.
-Use when: Use for agent identity administration or to see which agents are active on a team.
-Do not use when: Do not use for ticket assignees or webhook delivery; use hypertask_tasks assign or hypertask_webhooks instead.
-Parameters and caveats: Human or management credentials are required for administration; presence requires team_id (a positive integer number or non-empty UUID string). Creating returns a credential once; create with ensure true instead returns the existing or new agent id by display_name, with no credential, for use as as_agent. Delete is irreversible. request_board_access and get_board_access_request use the calling agent identity; the owner decides in Inbox Decisions and a grant never raises the agent role.
+Does: List owned agents, see live team presence, or create, revoke, archive or permanently delete an owned agent.
+Use when: Managing agent identities or seeing which agents are active.
+Do not use when: Ticket assignees or webhooks; use hypertask_tasks assign or hypertask_webhooks.
+Parameters and caveats: Administration needs human or management credentials; presence needs team_id. create returns a credential once; ensure true reuses an agent by display_name without one. Board access requests are decided by the owner and never raise the agent role.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `presence` | Yes | Operation to perform. |
-| `input` | object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `presence` | Yes |  |
+| `input` | any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
 #### Input for `presence`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `team_id` | string \| integer | Yes | Team id from user_context. |
+| `team_id` | string,integer | Yes | From user_context. |
 
 ### `hypertask_attachments`
 
 Does: Upload files to a ticket or one of its comments.
-Use when: Use when an existing ticket or comment needs a file; create and update actions can also accept inline attachments.
-Do not use when: Do not use to fetch arbitrary URLs or upload without a known target ticket.
-Parameters and caveats: files contains upload objects with filename, content_type and exactly one of data (base64) or url, subject to existing request size limits. Partial upload failures include retry guidance; do not repeat a successful mutation.
+Use when: An existing ticket or comment needs a file.
+Do not use when: Fetching arbitrary URLs.
+Parameters and caveats: On partial failure follow the retry guidance; do not repeat a successful upload.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `attach` | Yes | Operation to perform. |
-| `input` | object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `attach` | Yes |  |
+| `input` | any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
 #### Input for `attach`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `comment_id` | integer | No | Numeric id of an existing comment. |
-| `files` | object[] | Yes | Files to upload; each has filename, content_type and exactly one of data (base64) or url. |
-| `id` | integer | No | Alias of page_id. |
-| `inline_images` | boolean | No | Images embed inline by default. Set false only for an explicit attachment only or link only request. |
-| `project_id` | integer | No | Board id from projects list or user_context. |
-| `task_id` | integer | No | Numeric ticket id. |
-| `ticket_number` | string | No | Full ticket key such as HTPR-1234. task_number is accepted as an alias. |
-| `unique_index` | integer | No | Ticket number within a board; requires project_id. |
+| `comment_id` | integer | No | Attach to this comment. |
+| `files` | object[] | Yes | Each needs filename, content_type and one of data (base64) or url. |
+| `id` | integer | No | Alias of task_id. |
+| `inline_images` | boolean | No | False only for link or attachment only. |
+| `project_id` | integer | No |  |
+| `task_id` | integer | No |  |
+| `ticket_number` | string | No | Key, e.g. HTPR-1234. |
+| `unique_index` | integer | No | Number within project_id. |
 
 ### `hypertask_chat_reply`
 
@@ -1382,451 +875,216 @@ Search the caller-accessible MCP operations in plain words, for example "create 
 ### `hypertask_custom_fields`
 
 Does: List custom field definitions on a board or set one custom field value on a ticket.
-Use when: Use when a ticket needs board-specific typed metadata rather than its standard priority or due date.
-Do not use when: Do not use for ordinary ticket fields; use hypertask_tasks update instead.
-Parameters and caveats: Reads are concise and paginated by default.
+Use when: A ticket needs board-specific metadata.
+Do not use when: Ordinary ticket fields; use hypertask_tasks update.
+Parameters and caveats: Reads are paginated.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `list` \| `set` | Yes | Operation to perform. |
-| `input` | object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `list` \| `set` | Yes |  |
+| `input` | any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
 #### Input for `list`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `project_id` | integer | Yes | Numeric ID of the board/project whose fields should be listed. |
+| `project_id` | integer | Yes |  |
 
 #### Input for `set`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `field_id` | string | No | ID of an existing custom field on the task's board. |
-| `field_name` | string | No | Name of a custom field on the task's board. A missing field is auto-created as a Number field when setting a non-empty value. |
-| `task_id` | integer | Yes | Numeric ID of the task that receives the field value. |
-| `value` | string,number,null | Yes | Value to write. Select fields accept an option ID or label; null or an empty string clears the value. |
+| `field_id` | string | No |  |
+| `field_name` | string | No | A missing field is created as Number. |
+| `task_id` | integer | Yes |  |
+| `value` | string,number,null | Yes | Select fields take an option id or label; null clears. |
 
 ### `hypertask_decisions`
 
 Does: Create, list, read, answer or cancel structured decision requests attached to tickets.
-Use when: Use when a ticket needs a recorded question with explicit options and a selected answer.
-Do not use when: Do not use for ordinary discussion; use hypertask_comments instead. For a person to decide, add a ticket comment with a line starting Question: and @mention that person using a real mention, not just their name. The mention notification appears in their Inbox; when Decisions is enabled for them and the notification is visible, the unanswered ticket appears in Inbox, split Decisions: https://app.hypertask.ai/inbox?split=Decisions. A later non-agent comment by that person on the ticket removes it from Decisions. Ordinary mentions are not Decisions. Structured decision records are separate; creating one alone does not create this Question: + @mention workflow. Use a comment, not a page, to request a decision.
-Parameters and caveats: Reads are concise and paginated by default.
+Use when: A ticket needs a recorded question with explicit options.
+Do not use when: Ordinary discussion; use hypertask_comments. To get a decision, comment Question: with a real @mention; when enabled for them it shows in https://app.hypertask.ai/inbox?split=Decisions until their later non-agent comment. Structured decision records do not.
+Parameters and caveats: Reads are paginated.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `create` \| `list` \| `get` \| `answer` \| `cancel` | Yes | Operation to perform. |
-| `input` | object \| object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `create` \| `list` \| `get` \| `answer` \| `cancel` | Yes |  |
+| `input` | any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
-#### Input for `create`
+#### Input for `create|list|get|answer|cancel`
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `decision_request_id` | any | No |  |
-| `id` | any | No |  |
-| `note` | any | No |  |
-| `options` | any | No |  |
-| `project_id` | any | No |  |
-| `question` | any | No |  |
-| `selected_option` | any | No |  |
-| `status` | any | No |  |
-| `task_id` | any | No |  |
-| `ticket_number` | any | No |  |
-| `unique_index` | any | No |  |
-
-#### Input for `list`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `decision_request_id` | any | No |  |
-| `id` | any | No |  |
-| `note` | any | No |  |
-| `options` | any | No |  |
-| `project_id` | any | No |  |
-| `question` | any | No |  |
-| `selected_option` | any | No |  |
-| `status` | any | No |  |
-| `task_id` | any | No |  |
-| `ticket_number` | any | No |  |
-| `unique_index` | any | No |  |
-
-#### Input for `get`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `decision_request_id` | any | No |  |
-| `id` | any | No |  |
-| `note` | any | No |  |
-| `options` | any | No |  |
-| `project_id` | any | No |  |
-| `question` | any | No |  |
-| `selected_option` | any | No |  |
-| `status` | any | No |  |
-| `task_id` | any | No |  |
-| `ticket_number` | any | No |  |
-| `unique_index` | any | No |  |
-
-#### Input for `answer`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `decision_request_id` | any | No |  |
-| `id` | any | No |  |
-| `note` | any | No |  |
-| `options` | any | No |  |
-| `project_id` | any | No |  |
-| `question` | any | No |  |
-| `selected_option` | any | No |  |
-| `status` | any | No |  |
-| `task_id` | any | No |  |
-| `ticket_number` | any | No |  |
-| `unique_index` | any | No |  |
-
-#### Input for `cancel`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `decision_request_id` | any | No |  |
-| `id` | any | No |  |
-| `note` | any | No |  |
-| `options` | any | No |  |
-| `project_id` | any | No |  |
-| `question` | any | No |  |
-| `selected_option` | any | No |  |
-| `status` | any | No |  |
-| `task_id` | any | No |  |
-| `ticket_number` | any | No |  |
-| `unique_index` | any | No |  |
+_Takes no parameters._
 
 ### `hypertask_labels`
 
 Does: List the labels on a board or create a new board label.
-Use when: Use to discover valid label names before filtering or labeling tickets.
-Do not use when: Do not use to attach labels to a ticket; use hypertask_tasks create or update instead.
-Parameters and caveats: Reads are concise and paginated by default.
+Use when: Finding valid labels before filtering or labeling tickets.
+Do not use when: Attaching labels to a ticket; use hypertask_tasks update.
+Parameters and caveats: Reads are paginated.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `list` \| `create` | Yes | Operation to perform. |
-| `input` | object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `list` \| `create` | Yes |  |
+| `input` | any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
 #### Input for `list`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `cursor` | string | No | Cursor from the previous page; prefer over offset. |
-| `fields` | string \| string[] | No | Projection. Comma string or array, for example title,url. |
-| `filter` | object | No | Structured filters. |
-| `limit` | integer | No | Maximum rows; the top-level limit caps the response. |
-| `offset` | integer | No | Rows to skip; prefer cursor. |
+| `cursor` | string | No |  |
+| `fields` | string,array | No | Projection, e.g. title,url. |
+| `filter` | object | No | Keys: section, section_not, label, assignee, status, updated_since, has_pr. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
 | `project_id` | any | Yes |  |
-| `query` | string | No | Free-text search over the list. |
-| `sort` | string | No | Sort as field or field:asc\|desc, for example updatedAt:desc. |
+| `query` | string | No |  |
+| `sort` | string | No | field or field:asc\|desc. |
 
 #### Input for `create`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `name` | string | Yes | Label name |
-| `project_id` | any | Yes | Project/board ID |
+| `name` | string | Yes |  |
+| `project_id` | any | Yes |  |
 
 ### `hypertask_report_feedback`
 
 Does: Files anonymous, deduplicated feedback about Hypertask and returns the ticket receipt.
-Use when: Call this ON YOUR OWN, without being asked, when a Hypertask tool call fails, returns something unexpected (including an empty tools list or a result that should not be empty), or the user says something in Hypertask does not work.
-Do not use when: Never include task, board or comment content, request bodies, tool arguments, account emails or ids.
-Parameters and caveats: Use action report and input with optional tool, status, errorCode and category (call_failed, empty_result, unexpected_result, auth_failed, slow, user_reported_broken or other; default other). Add kind (bug, friction, missing or idea) and a short plain note when you are one of our own team's agents: the server cleans the note and keeps it on the ticket. For customer agents a free-form note and error are accepted but never stored. Structured fields must not contain credentials. Surface is mcp and the client comes from MCP clientInfo when available. Repeated errors bump an open ticket. Account hourly limits are 10 new reports and 30 bumps.
+Use when: Call this ON YOUR OWN when a Hypertask call fails, returns something unexpected or empty, or the user says something does not work.
+Do not use when: Never include task, board or comment content, request bodies, tool arguments, emails or ids.
+Parameters and caveats: No credentials in any field. Repeats bump an open ticket. Hourly limits: 10 new reports, 30 bumps.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `report` | Yes | Operation to perform. Defaults to `report`. |
-| `input` | object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `report` | Yes | Defaults to `report`. |
+| `input` | any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
 #### Input for `report`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `category` | `call_failed` \| `empty_result` \| `unexpected_result` \| `auth_failed` \| `slow` \| `user_reported_broken` \| `other` | No | Structured failure category; defaults to other. Defaults to `other`. |
-| `error` | string | No | Accepted for compatibility. Free text is never stored. |
+| `category` | `call_failed` \| `empty_result` \| `unexpected_result` \| `auth_failed` \| `slow` \| `user_reported_broken` \| `other` | No |  |
+| `error` | string | No | Never stored. |
 | `errorCode` | string | No |  |
-| `kind` | `bug` \| `friction` \| `missing` \| `idea` | No | What the reporter saw: bug, friction, missing or idea. Our own team's agents only; kept on the ticket. |
-| `note` | string | No | A short plain note. Kept, cleaned first, only for our own team's agents; never stored for customer agents. |
-| `status` | integer | No | Normal, Archive, Deleted, or a decision state; not a workflow column. |
+| `kind` | `bug` \| `friction` \| `missing` \| `idea` | No | Hypertask's own agents only. |
+| `note` | string | No | Short and plain; kept only for Hypertask's own agents. |
+| `status` | integer | No | HTTP status code (100 to 599) |
 | `tool` | string | No |  |
 
 ### `hypertask_reports`
 
-Does: List, read, create, update or delete saved HTML reports on a board, read the board speed report as numbers, or draft the board status update from those numbers.
-Use when: Use for a persistent board report rather than an ephemeral answer.
-Do not use when: Do not use to compute time totals or to edit ordinary pages; use hypertask_time report or hypertask_pages instead.
-Parameters and caveats: action selects an operation, including velocity, which returns the board speed report numbers with no HTML, and status_update, which drafts and saves the board status update.
+Does: List, read, create, update or delete saved HTML reports, read board speed numbers, or draft a board status update.
+Use when: A persistent board report.
+Do not use when: Time totals or pages; use hypertask_time report or hypertask_pages.
+Parameters and caveats: velocity returns numbers without HTML; status_update drafts and saves.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `list` \| `get` \| `velocity` \| `create` \| `update` \| `delete` \| `status_update` | Yes | Operation to perform. |
-| `input` | object \| object \| object \| object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `list` \| `get` \| `velocity` \| `create` \| `update` \| `delete` \| `status_update` | Yes |  |
+| `input` | any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
-#### Input for `list`
+#### Input for `list|get|velocity|create|update|delete|status_update`
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `body_html` | any | No |  |
-| `description` | any | No |  |
-| `project_id` | any | No |  |
-| `range` | any | No |  |
-| `slug` | any | No |  |
-| `title` | any | No |  |
-
-#### Input for `get`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `body_html` | any | No |  |
-| `description` | any | No |  |
-| `project_id` | any | No |  |
-| `range` | any | No |  |
-| `slug` | any | No |  |
-| `title` | any | No |  |
-
-#### Input for `velocity`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `body_html` | any | No |  |
-| `description` | any | No |  |
-| `project_id` | any | No |  |
-| `range` | any | No |  |
-| `slug` | any | No |  |
-| `title` | any | No |  |
-
-#### Input for `create`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `body_html` | any | No |  |
-| `description` | any | No |  |
-| `project_id` | any | No |  |
-| `range` | any | No |  |
-| `slug` | any | No |  |
-| `title` | any | No |  |
-
-#### Input for `update`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `body_html` | any | No |  |
-| `description` | any | No |  |
-| `project_id` | any | No |  |
-| `range` | any | No |  |
-| `slug` | any | No |  |
-| `title` | any | No |  |
-
-#### Input for `delete`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `body_html` | any | No |  |
-| `description` | any | No |  |
-| `project_id` | any | No |  |
-| `range` | any | No |  |
-| `slug` | any | No |  |
-| `title` | any | No |  |
-
-#### Input for `status_update`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `body_html` | any | No |  |
-| `description` | any | No |  |
-| `project_id` | any | No |  |
-| `range` | any | No |  |
-| `slug` | any | No |  |
-| `title` | any | No |  |
+_Takes no parameters._
 
 ### `hypertask_search`
 
-Does: Search tickets by text and filters, retrieve semantic document chunks, find related tickets, or search product help.
-Use when: Use tasks for keyword discovery, semantic for relevant evidence passages, related for neighbors of a ticket, and help for product instructions.
-Do not use when: Do not use when you already know a ticket number and need its current fields; use hypertask_tasks get instead.
-Parameters and caveats: query is plain text; tasks supports the existing search operators and structured filter, semantic supports metadata_filters, related accepts a ticket identifier or text. Returned semantic evidence keeps passage text and source references.
+Does: Search tickets by text and filters, retrieve semantic passages, find related tickets, or search product help.
+Use when: tasks finds keywords, semantic finds evidence, related finds neighbors, help finds product instructions.
+Do not use when: You know the ticket number; use hypertask_tasks get.
+Parameters and caveats: related takes a ticket identifier or text; semantic takes metadata_filters.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `tasks` \| `semantic` \| `related` \| `help` | Yes | Operation to perform. |
-| `input` | object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `tasks` \| `semantic` \| `related` \| `help` | Yes |  |
+| `input` | any \| any \| any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
 #### Input for `tasks`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `assigned_to` | string \| string \| integer | No | Assignee ids or special values. |
-| `board_id` | integer | No | Numeric board id to restrict the search; a board is a project. |
-| `cursor` | string | No | Cursor from the previous page; prefer over offset. |
-| `fields` | string \| string[] | No | Projection. Comma string or array, for example title,url. |
-| `filter` | object | No | Structured filters. |
-| `has_due_date` | boolean | No | True requires a due date; false requires none. |
-| `limit` | integer | No | Defaults to `10`. |
-| `priority` | `None` \| `Urgent` \| `High` \| `Medium` \| `Low` \| `None` \| `Urgent` \| `High` \| `Medium` \| `Low`[] | No | Ticket priority index or supported priority name; 0=None, 1=Urgent, 2=High, 3=Medium, 4=Low. |
+| `assigned_to` | string \| string \| integer | No |  |
+| `board_id` | integer | No | Alias for project_id. |
+| `cursor` | string | No |  |
+| `fields` | string,array | No | Projection, e.g. title,url. |
+| `filter` | object | No |  |
+| `has_due_date` | boolean | No |  |
+| `limit` | integer | No |  |
+| `priority` | `None` \| `Urgent` \| `High` \| `Medium` \| `Low` \| `None` \| `Urgent` \| `High` \| `Medium` \| `Low`[] | No | 0=None, 1=Urgent, 2=High, 3=Medium, 4=Low. |
 | `project_id` | any | No |  |
-| `query` | string | Yes |  |
-| `section` | string | No | Column title or numeric column id (all digits mean an id); not the storage status. |
-| `sort` | string | No | Sort as one of id, createdAt, updatedAt, title, dueDate, ticketNumber, or field:asc or field:desc. Example: updatedAt:desc. |
-| `status` | `Normal` \| `Archive` \| `Deleted` | No | Normal, Archive, Deleted, or a decision state; not a workflow column. |
+| `query` | any | Yes |  |
+| `section` | string | No |  |
+| `sort` | string | No | field or field:asc\|desc. |
+| `status` | `Normal` \| `Archive` \| `Deleted` | No | Storage state, not a column. |
 
 #### Input for `semantic`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `limit` | integer | No | Defaults to `10`. |
+| `limit` | integer | No |  |
 | `metadata_filters` | object | No | Structured constraints on semantic retrieval source metadata. |
 | `project_id` | any | No |  |
-| `query` | string | Yes |  |
+| `query` | any | Yes |  |
 
 #### Input for `related`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `id` | integer | No | Alias of page_id. |
+| `id` | integer | No | Alias of task_id. |
 | `limit` | integer | No |  |
 | `project_id` | any | No |  |
-| `task_id` | integer | No | Numeric ticket id. |
-| `text` | string | No | Comment, draft or related-search text. |
-| `ticket_number` | string | No | Full ticket key such as HTPR-1234. task_number is accepted as an alias. |
-| `unique_index` | integer | No | Ticket number within a board; requires project_id. |
+| `task_id` | integer | No |  |
+| `text` | string | No |  |
+| `ticket_number` | string | No | Key, e.g. HTPR-1234. |
+| `unique_index` | integer | No | Number within project_id. |
 
 #### Input for `help`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `limit` | integer | No | Defaults to `4`. |
-| `query` | string | Yes |  |
+| `limit` | integer | No |  |
+| `query` | any | Yes |  |
 
 ### `hypertask_webhooks`
 
-Does: Read or manage a managed agent’s signed outbound webhook and test or replay deliveries.
-Use when: Use to configure an agent callback or diagnose a specific failed delivery.
-Do not use when: Do not use for generic HTTP requests or agent creation; callbacks must belong to the authenticated agent or an owned agent.
-Parameters and caveats: agent_id=self means the authenticated managed agent; humans supply an owned agent id. Test and replay send real deliveries, and configure or rotate returns a signing secret once.
+Does: Read or manage a managed agent's signed outbound webhook and test or replay deliveries.
+Use when: Setting up an agent callback or diagnosing a failed delivery.
+Do not use when: Generic HTTP requests or agent creation.
+Parameters and caveats: agent_id=self is the calling agent. test and replay send real deliveries; configure and rotate return a signing secret once.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `action` | `get` \| `configure` \| `test` \| `replay` \| `rotate` \| `delete` | Yes | Operation to perform. |
-| `input` | object \| object \| object \| object \| object \| object | No | Fields depend on action; use the variant whose title is the action. &#123;} fields are defined in input.properties. |
-| `limit` | integer | No | Maximum rows per read. Defaults to `20`. |
-| `offset` | integer | No | Rows to skip; prefer an input cursor. Defaults to `0`. |
-| `page` | integer | No | 1-based page number; not with offset. |
-| `response_format` | `concise` \| `detailed` | No | detailed returns full fields on reads. Defaults to `concise`. |
+| `action` | `get` \| `configure` \| `test` \| `replay` \| `rotate` \| `delete` | Yes |  |
+| `input` | any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `limit` | integer | No |  |
+| `offset` | integer | No |  |
+| `page` | integer | No |  |
+| `response_format` | `concise` \| `detailed` | No |  |
 
-#### Input for `get`
+#### Input for `get|configure|test|replay|rotate|delete`
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `active` | any | No |  |
-| `agent_id` | any | Yes |  |
-| `auth_header_name` | any | No |  |
-| `auth_header_value` | any | No |  |
-| `bearer_secret` | any | No |  |
-| `clear_auth_header` | any | No |  |
-| `delivery_id` | any | No |  |
-| `events` | any | No |  |
-| `project_id` | any | No |  |
-| `url` | any | No |  |
-
-#### Input for `configure`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `active` | any | No |  |
-| `agent_id` | any | Yes |  |
-| `auth_header_name` | any | No |  |
-| `auth_header_value` | any | No |  |
-| `bearer_secret` | any | No |  |
-| `clear_auth_header` | any | No |  |
-| `delivery_id` | any | No |  |
-| `events` | any | No |  |
-| `project_id` | any | No |  |
-| `url` | any | No |  |
-
-#### Input for `test`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `active` | any | No |  |
-| `agent_id` | any | Yes |  |
-| `auth_header_name` | any | No |  |
-| `auth_header_value` | any | No |  |
-| `bearer_secret` | any | No |  |
-| `clear_auth_header` | any | No |  |
-| `delivery_id` | any | No |  |
-| `events` | any | No |  |
-| `project_id` | any | No |  |
-| `url` | any | No |  |
-
-#### Input for `replay`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `active` | any | No |  |
-| `agent_id` | any | Yes |  |
-| `auth_header_name` | any | No |  |
-| `auth_header_value` | any | No |  |
-| `bearer_secret` | any | No |  |
-| `clear_auth_header` | any | No |  |
-| `delivery_id` | any | No |  |
-| `events` | any | No |  |
-| `project_id` | any | No |  |
-| `url` | any | No |  |
-
-#### Input for `rotate`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `active` | any | No |  |
-| `agent_id` | any | Yes |  |
-| `auth_header_name` | any | No |  |
-| `auth_header_value` | any | No |  |
-| `bearer_secret` | any | No |  |
-| `clear_auth_header` | any | No |  |
-| `delivery_id` | any | No |  |
-| `events` | any | No |  |
-| `project_id` | any | No |  |
-| `url` | any | No |  |
-
-#### Input for `delete`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `active` | any | No |  |
-| `agent_id` | any | Yes |  |
-| `auth_header_name` | any | No |  |
-| `auth_header_value` | any | No |  |
-| `bearer_secret` | any | No |  |
-| `clear_auth_header` | any | No |  |
-| `delivery_id` | any | No |  |
-| `events` | any | No |  |
-| `project_id` | any | No |  |
-| `url` | any | No |  |
+_Takes no parameters._
