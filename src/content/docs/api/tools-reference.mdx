@@ -19,9 +19,9 @@ Built-in chat has its own tool catalogue. See [What AI chat can do](/features/ai
 Each resource tool selects an operation with `action`; put its fields in `input`. See [MCP Integration](/mcp/overview/) for connection instructions.
 </Aside>
 
-**Source:** Live MCP `tools/list`. Schema version `949be6efcca5`.
+**Source:** Live MCP `tools/list`. Schema version `d7a1742662b1`.
 
-**24 tools.**
+**25 tools.**
 
 ---
 
@@ -254,7 +254,7 @@ Parameters and caveats: Prefer ticket_number. Normal, Archive and Deleted are st
 | `section` | any | No |  |
 | `section_id` | any | No |  |
 | `sort` | string | No | field or field:asc\|desc. |
-| `sort_by` | `createdAt` \| `updatedAt` \| `dueDate` \| `priority` \| `title` \| `lastUsedAt` | No |  |
+| `sort_by` | `createdAt` \| `updatedAt` \| `dueDate` \| `priority` \| `title` \| `id` | No |  |
 | `sort_order` | `asc` \| `desc` | No |  |
 | `status` | any | No |  |
 | `updated_since` | string | No |  |
@@ -856,19 +856,48 @@ Replies in the same sidebar chat. Use sessionId and id from hypertask_chat_inbox
 
 ### `hypertask_code_execute`
 
-Run an async JavaScript body in an isolated runtime exposing only hypertask.call(name, args). Return JSON. No Node, files, environment, network, imports or dynamic code generation. Maximum 25 serialized tool calls, 5 seconds, 250 ms of script CPU, 16 MiB memory, 262144 JSON characters per boundary. Uses existing caller permissions; cannot invoke Code Mode recursively. Await every call; a failed call that is not awaited fails the run. Returns &#123; result, calls, logs }, and errors also list calls. Not a transaction: completed or in-flight writes are not rolled back on error or timeout; check before retrying.
+Run an async JavaScript body with only hypertask.call(name, args), or hypertask.tasks.list(input, &#123; limit }) for short. Return JSON. No Node, files, network or imports. Limits: 25 serialized calls, 5 seconds, 250 ms of script CPU, 16 MiB, 2 scripts at once. Uses caller permissions; cannot call Code Mode. Await every call; a failed call that is not awaited fails the run. Returns &#123; result, calls, logs }. Writes are not rolled back on error or timeout; check before retrying.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `code` | string | Yes | Async JavaScript body; await hypertask.call(name, args) and return a JSON-serializable value |
+| `code` | string | Yes | Async JavaScript body returning JSON |
+
+### `hypertask_code_query`
+
+Read-only hypertask_code_execute: writes are refused before they start. Use it for reads. Runs 4 reads at once: return Promise.all([15, 16].map((project_id) =&gt; hypertask.tasks.list(&#123; project_id })))
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `code` | string | Yes | Async JavaScript body returning JSON |
 
 ### `hypertask_code_search`
 
-Search the caller-accessible MCP operations in plain words, for example "create a task". Returns ranked tools with matchedActions and compact inputFields per action; call hypertask.call(name, &#123; action, input }) with those fields inside input. Beside input, reads also take response_format ("concise" by default; "detailed" adds descriptions and full fields), limit (default 20, maximum 50), offset and page. A tool without matchedActions takes its inputSchema fields directly. Search a tool name plus an action for every field of that action.
+Find tools and actions in plain words, for example "create a task". Returns tools with matchedActions and inputFields; call hypertask.call(name, &#123; action, input }) with those fields in input. Beside input, reads take response_format ("concise" or "detailed"), limit (maximum 50), offset and page. A tool without matchedActions takes its inputSchema fields directly. Search tool name plus action for every field. Tools (without hypertask_) and actions, some may need more access:
+report_feedback: report
+user_context: hello,get,profile,connections,features
+tasks: list,get,context,tree,next,versions,restore,link,links,unlink,create,update,move,waiting_on,follow,archive,delete,assign,share,share_state
+comments: list,add,pin,star,update,delete
+projects: list,manifest,playbook,create,rename,members,archive,invite_member,get_playbook,set_playbook,get_instructions,set_instructions,hygiene,github_repos,set_github_repos
+sections: list,get,create,update,delete
+labels: list,create
+custom_fields: list,set
+inbox: list,archive,unarchive,move_task
+pages: create,get,update,list,search,versions,restore,archive
+agents: list,presence,create,revoke,archive,delete,request_board_access,get_board_access_request
+tokens: mint,revoke
+webhooks: get,configure,test,replay,rotate,delete
+time: start,stop,status,running,report,log,pause,resume
+views: list,get,create,update,delete,switch
+skills: list,get,create,update,delete,import
+search: tasks,semantic,related,help
+reports: list,get,velocity,create,update,delete,status_update
+decisions: create,list,get,answer,cancel
+drafts: create,list,update,publish,delete
+attachments: attach
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `category` | string | No | Resource name, for example tasks, projects, or comments |
+| `category` | string | No | Resource name, such as tasks |
 | `limit` | integer | Yes | Defaults to `5`. |
 | `query` | string | Yes | Defaults to ``. |
 
