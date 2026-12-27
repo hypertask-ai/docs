@@ -19,7 +19,7 @@ Built-in chat has its own tool catalogue. See [What AI chat can do](/features/ai
 Each resource tool selects an operation with `action`; put its fields in `input`. See [MCP Integration](/mcp/overview/) for connection instructions.
 </Aside>
 
-**Source:** Live MCP `tools/list`. Schema version `894fba484796`.
+**Source:** Live MCP `tools/list`. Schema version `536ada8e2a4d`.
 
 **24 tools.**
 
@@ -856,7 +856,7 @@ Replies in the same sidebar chat. Use sessionId and id from hypertask_chat_inbox
 
 ### `hypertask_code_execute`
 
-Run an async JavaScript body in an isolated runtime exposing only hypertask.call(name, args). Return JSON. No Node, files, environment, network, imports or dynamic code generation. Maximum 25 serialized tool calls, 5 seconds, 250 ms of script CPU, 16 MiB memory, 262144 JSON characters per boundary. Uses existing caller permissions; cannot invoke Code Mode recursively. Not a transaction: completed or in-flight writes are not rolled back on error or timeout; check before retrying.
+Run an async JavaScript body in an isolated runtime exposing only hypertask.call(name, args). Return JSON. No Node, files, environment, network, imports or dynamic code generation. Maximum 25 serialized tool calls, 5 seconds, 250 ms of script CPU, 16 MiB memory, 262144 JSON characters per boundary. Uses existing caller permissions; cannot invoke Code Mode recursively. Await every call; a failed call that is not awaited fails the run. Returns &#123; result, calls, logs }, and errors also list calls. Not a transaction: completed or in-flight writes are not rolled back on error or timeout; check before retrying.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
