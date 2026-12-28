@@ -19,7 +19,7 @@ Built-in chat has its own tool catalogue. See [What AI chat can do](/features/ai
 Each resource tool selects an operation with `action`; put its fields in `input`. See [MCP Integration](/mcp/overview/) for connection instructions.
 </Aside>
 
-**Source:** Live MCP `tools/list`. Schema version `1f012f5e9bf3`.
+**Source:** Live MCP `tools/list`. Schema version `6b530236304b`.
 
 **25 tools.**
 
@@ -857,7 +857,7 @@ Replies in the same sidebar chat. Use sessionId and id from hypertask_chat_inbox
 
 ### `hypertask_code_execute`
 
-Run an async JavaScript body with only hypertask.call(name, args), or hypertask.tasks.list(input, &#123; limit }) for short. Return JSON. No Node, files, network or imports. Limits: 25 serialized calls, 5 seconds, 250 ms of script CPU, 16 MiB, 2 scripts at once. Uses caller permissions; cannot call Code Mode. Await every call; a failed call that is not awaited fails the run. Returns &#123; result, calls, logs }. Writes are not rolled back on error or timeout; check before retrying.
+Run an async JavaScript body with only hypertask.call(name, args), or hypertask.tasks.list(input, &#123; limit }) for short. Return JSON. No Node, files, network or imports. Limits: 25 serialized calls, 5 seconds, 250 ms of script CPU, 16 MiB, 2 scripts at once. Uses caller permissions; cannot call Code Mode. Await every call; a failed call that is not awaited fails the run. Writes are not rolled back on error or timeout; check before retrying.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -865,7 +865,7 @@ Run an async JavaScript body with only hypertask.call(name, args), or hypertask.
 
 ### `hypertask_code_query`
 
-Read-only hypertask_code_execute: writes are refused before they start. Use it for reads. Runs 4 reads at once: return Promise.all([15, 16].map((project_id) =&gt; hypertask.tasks.list(&#123; project_id })))
+Read-only hypertask_code_execute: writes are refused before they start. Runs 4 reads at once: return Promise.all([15, 16].map((project_id) =&gt; hypertask.tasks.list(&#123; project_id })))
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
