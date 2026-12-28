@@ -19,7 +19,7 @@ Built-in chat has its own tool catalogue. See [What AI chat can do](/features/ai
 Each resource tool selects an operation with `action`; put its fields in `input`. See [MCP Integration](/mcp/overview/) for connection instructions.
 </Aside>
 
-**Source:** Live MCP `tools/list`. Schema version `d7a1742662b1`.
+**Source:** Live MCP `tools/list`. Schema version `1f012f5e9bf3`.
 
 **25 tools.**
 
@@ -741,6 +741,7 @@ Parameters and caveats: Reads are paginated.
 | `composition` | boolean | No |  |
 | `project_id` | any | No |  |
 | `user_id` | any | No |  |
+| `waiting_on` | string \| integer | No | me or a user id: tickets waiting on that user. |
 
 #### Input for `archive|unarchive`
 
