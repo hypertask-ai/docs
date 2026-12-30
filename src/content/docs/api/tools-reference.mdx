@@ -19,7 +19,7 @@ Built-in chat has its own tool catalogue. See [What AI chat can do](/features/ai
 Each resource tool selects an operation with `action`; put its fields in `input`. See [MCP Integration](/mcp/overview/) for connection instructions.
 </Aside>
 
-**Source:** Live MCP `tools/list`. Schema version `6b530236304b`.
+**Source:** Live MCP `tools/list`. Schema version `662f9e584652`.
 
 **25 tools.**
 
@@ -740,6 +740,8 @@ Parameters and caveats: Reads are paginated.
 |-----------|------|----------|-------------|
 | `composition` | boolean | No |  |
 | `project_id` | any | No |  |
+| `state` | `all` \| `unread` \| `read` \| `waiting` \| `answered` \| `no-question` | No | answered and no-question need waiting_on. |
+| `task_id` | any | No |  |
 | `user_id` | any | No |  |
 | `waiting_on` | string \| integer | No | me or a user id: tickets waiting on that user. |
 
@@ -755,7 +757,7 @@ Parameters and caveats: Reads are paginated.
 |-----------|------|----------|-------------|
 | `id` | integer | No | Alias of task_id. |
 | `project_id` | any | No |  |
-| `task_id` | integer | No |  |
+| `task_id` | any | No |  |
 | `ticket_number` | string | No | Key, e.g. HTPR-1234. |
 | `unique_index` | integer | No | Number within project_id. |
 | `user_id` | any | Yes |  |
@@ -900,7 +902,7 @@ attachments: attach
 |-----------|------|----------|-------------|
 | `category` | string | No | Resource name, such as tasks |
 | `limit` | integer | Yes | Defaults to `5`. |
-| `query` | string | Yes | Defaults to ``. |
+| `query` | string | Yes |  |
 
 ### `hypertask_custom_fields`
 
