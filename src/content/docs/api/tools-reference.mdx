@@ -19,7 +19,7 @@ Built-in chat has its own tool catalogue. See [What AI chat can do](/features/ai
 Each resource tool selects an operation with `action`; put its fields in `input`. See [MCP Integration](/mcp/overview/) for connection instructions.
 </Aside>
 
-**Source:** Live MCP `tools/list`. Schema version `662f9e584652`.
+**Source:** Live MCP `tools/list`. Schema version `ab05fb0383fd`.
 
 **25 tools.**
 
@@ -74,7 +74,7 @@ Parameters and caveats: A project is a board and a section is a column. create a
 | `sections` | object[] | Yes | Workflow columns, left to right. |
 | `source_summary` | string | No |  |
 | `tasks` | object[] | No | Each needs one of section_index or section_title, plus priority and estimate. |
-| `team_id` | string,integer | Yes | From user_context. |
+| `team_id` | string,integer | Yes |  |
 | `title` | any | Yes |  |
 
 #### Input for `rename`
@@ -234,7 +234,7 @@ Parameters and caveats: Prefer ticket_number. Normal, Archive and Deleted are st
 |-----------|------|----------|-------------|
 | `assigned_to` | string \| string \| integer \| integer[] | No |  |
 | `board_id` | any | No |  |
-| `created_by` | integer | No | User id. |
+| `created_by` | integer | No |  |
 | `created_since` | string | No |  |
 | `cursor` | any | No |  |
 | `due_date_after` | string | No |  |
@@ -277,7 +277,7 @@ Parameters and caveats: Prefer ticket_number. Normal, Archive and Deleted are st
 |-----------|------|----------|-------------|
 | `board_id` | any | No |  |
 | `project_id` | any | No |  |
-| `summary` | boolean | No | Shorter context. |
+| `summary` | boolean | No |  |
 | `task_id` | integer | Yes |  |
 
 #### Input for `tree`
@@ -385,7 +385,7 @@ Parameters and caveats: Prefer ticket_number. Normal, Archive and Deleted are st
 | `id` | any | No |  |
 | `project_id` | any | No |  |
 | `target_project_id` | any | Yes |  |
-| `target_section_id` | integer | No | Destination column id. |
+| `target_section_id` | integer | No |  |
 | `task_id` | integer | No |  |
 | `ticket_number` | string | No |  |
 | `unique_index` | any | No |  |
@@ -557,13 +557,28 @@ Parameters and caveats: The role comes from the column title and cannot be set.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `action` | `list` \| `get` \| `create` \| `update` \| `delete` | Yes |  |
-| `input` | any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `input` | any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
 | `limit` | integer | No |  |
 | `offset` | integer | No |  |
 | `page` | integer | No |  |
 | `response_format` | `concise` \| `detailed` | No |  |
 
-#### Input for `list|get|create|update|delete`
+#### Input for `list`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `cursor` | any | No |  |
+| `fields` | any | No |  |
+| `filter` | any | No |  |
+| `include_hidden` | any | No |  |
+| `limit` | any | No |  |
+| `offset` | any | No |  |
+| `project_id` | any | No |  |
+| `query` | any | No |  |
+| `role` | any | No |  |
+| `sort` | any | No |  |
+
+#### Input for `get|create|update|delete`
 
 _Takes no parameters._
 
@@ -768,29 +783,51 @@ Parameters and caveats: Reads are paginated.
 
 ### `hypertask_time`
 
-Does: Start, stop, pause or resume ticket timers, log minutes, and report time entries.
+Does: Start, stop, pause, resume timers, log minutes, and report time.
 Use when: Tracking work or summarizing recorded time.
 Do not use when: Estimates or due dates; use hypertask_tasks update.
-Parameters and caveats: log requires minutes; from and to select report dates.
+Parameters and caveats: log takes minutes; report uses from/to.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `action` | `start` \| `stop` \| `status` \| `running` \| `report` \| `log` \| `pause` \| `resume` | Yes |  |
-| `input` | any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `input` | any \| any \| any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
 | `limit` | integer | No |  |
 | `offset` | integer | No |  |
 | `page` | integer | No |  |
 | `response_format` | `concise` \| `detailed` | No |  |
 
-#### Input for `start|stop|status|running|report|log`
-
-_Takes no parameters._
-
-#### Input for `pause|resume`
+#### Input for `start|stop|status|pause|resume`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `task_identifier` | any | Yes |  |
+
+#### Input for `running`
+
+_Takes no parameters._
+
+#### Input for `report`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `from` | string | No |  |
+| `project_id` | string,number | No |  |
+| `running` | boolean | No |  |
+| `task_identifier` | any | No |  |
+| `team` | string | No |  |
+| `to` | string | No |  |
+| `user_id` | string | No | User id or me. |
+
+#### Input for `log`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `date` | string | No |  |
+| `minutes` | integer | Yes |  |
+| `note` | string,null | No |  |
+| `task_identifier` | any | Yes |  |
+| `timezone_offset_minutes` | integer | No |  |
 
 ---
 
@@ -1029,13 +1066,19 @@ Parameters and caveats: velocity returns numbers without HTML; status_update dra
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `action` | `list` \| `get` \| `velocity` \| `create` \| `update` \| `delete` \| `status_update` | Yes |  |
-| `input` | any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `input` | any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
 | `limit` | integer | No |  |
 | `offset` | integer | No |  |
 | `page` | integer | No |  |
 | `response_format` | `concise` \| `detailed` | No |  |
 
-#### Input for `list|get|velocity|create|update|delete|status_update`
+#### Input for `list`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `project_id` | any | No |  |
+
+#### Input for `get|velocity|create|update|delete|status_update`
 
 _Takes no parameters._
 
