@@ -19,7 +19,7 @@ Built-in chat has its own tool catalogue. See [What AI chat can do](/features/ai
 Each resource tool selects an operation with `action`; put its fields in `input`. See [MCP Integration](/mcp/overview/) for connection instructions.
 </Aside>
 
-**Source:** Live MCP `tools/list`. Schema version `baf867c93601`.
+**Source:** Live MCP `tools/list`. Schema version `4aab2ac751ab`.
 
 **25 tools.**
 
@@ -455,15 +455,46 @@ Parameters and caveats: Reads are paginated.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `action` | `create` \| `list` \| `update` \| `publish` \| `delete` | Yes |  |
-| `input` | any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `input` | any \| any \| any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
 | `limit` | integer | No |  |
 | `offset` | integer | No |  |
 | `page` | integer | No |  |
 | `response_format` | `concise` \| `detailed` | No |  |
 
-#### Input for `create|list|update|publish|delete`
+#### Input for `create`
 
-_Takes no parameters._
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `draft_type` | `comment` \| `description` | No |  |
+| `id` | any | No |  |
+| `project_id` | any | No |  |
+| `task_id` | any | No |  |
+| `text` | any | No |  |
+| `ticket_number` | any | No |  |
+| `unique_index` | any | No |  |
+
+#### Input for `list`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `id` | any | No |  |
+| `project_id` | any | No |  |
+| `task_id` | any | No |  |
+| `ticket_number` | any | No |  |
+| `unique_index` | any | No |  |
+
+#### Input for `update`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `draft_id` | any | No |  |
+| `text` | any | No |  |
+
+#### Input for `publish|delete`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `draft_id` | any | No |  |
 
 ---
 
@@ -773,8 +804,8 @@ Parameters and caveats: Reads are paginated.
 | `id` | integer | No | Alias of task_id. |
 | `project_id` | any | No |  |
 | `task_id` | any | No |  |
-| `ticket_number` | string | No | Key, e.g. HTPR-1234. |
-| `unique_index` | integer | No | Number within project_id. |
+| `ticket_number` | string | No |  |
+| `unique_index` | integer | No |  |
 | `user_id` | any | Yes |  |
 
 ---
@@ -877,12 +908,12 @@ Parameters and caveats: On partial failure follow the retry guidance; do not rep
 |-----------|------|----------|-------------|
 | `comment_id` | integer | No | Attach to this comment. |
 | `files` | object[] | Yes | Each needs filename, content_type and one of data (base64) or url. |
-| `id` | integer | No | Alias of task_id. |
+| `id` | integer | No |  |
 | `inline_images` | boolean | No | False only for link or attachment only. |
 | `project_id` | integer | No |  |
 | `task_id` | integer | No |  |
-| `ticket_number` | string | No | Key, e.g. HTPR-1234. |
-| `unique_index` | integer | No | Number within project_id. |
+| `ticket_number` | string | No |  |
+| `unique_index` | integer | No |  |
 
 ### `hypertask_chat_reply`
 
@@ -982,15 +1013,48 @@ Parameters and caveats: Reads are paginated.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `action` | `create` \| `list` \| `get` \| `answer` \| `cancel` | Yes |  |
-| `input` | any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `input` | any \| any \| any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
 | `limit` | integer | No |  |
 | `offset` | integer | No |  |
 | `page` | integer | No |  |
 | `response_format` | `concise` \| `detailed` | No |  |
 
-#### Input for `create|list|get|answer|cancel`
+#### Input for `create`
 
-_Takes no parameters._
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `id` | any | No |  |
+| `options` | string[] | No |  |
+| `project_id` | any | No |  |
+| `question` | string | No |  |
+| `task_id` | any | No |  |
+| `ticket_number` | any | No |  |
+| `unique_index` | any | No |  |
+
+#### Input for `list`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `id` | any | No |  |
+| `project_id` | any | No |  |
+| `status` | `pending` \| `answered` \| `cancelled` | No |  |
+| `task_id` | any | No |  |
+| `ticket_number` | any | No |  |
+| `unique_index` | any | No |  |
+
+#### Input for `get|cancel`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `decision_request_id` | any | No |  |
+
+#### Input for `answer`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `decision_request_id` | any | No |  |
+| `note` | string | No |  |
+| `selected_option` | string | No |  |
 
 ### `hypertask_labels`
 
@@ -1066,7 +1130,7 @@ Parameters and caveats: velocity returns numbers without HTML; status_update dra
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `action` | `list` \| `get` \| `velocity` \| `create` \| `update` \| `delete` \| `status_update` | Yes |  |
-| `input` | any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
+| `input` | any \| any \| any \| any | No | Use the variant titled with the action; anything empty there is in input.properties. |
 | `limit` | integer | No |  |
 | `offset` | integer | No |  |
 | `page` | integer | No |  |
@@ -1078,9 +1142,29 @@ Parameters and caveats: velocity returns numbers without HTML; status_update dra
 |-----------|------|----------|-------------|
 | `project_id` | any | No |  |
 
-#### Input for `get|velocity|create|update|delete|status_update`
+#### Input for `get|delete`
 
-_Takes no parameters._
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `project_id` | any | No |  |
+| `slug` | any | No |  |
+
+#### Input for `velocity|status_update`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `project_id` | any | No |  |
+| `range` | any | No |  |
+
+#### Input for `create|update`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `body_html` | any | No |  |
+| `description` | any | No |  |
+| `project_id` | any | No |  |
+| `slug` | any | No |  |
+| `title` | any | No |  |
 
 ### `hypertask_search`
 
